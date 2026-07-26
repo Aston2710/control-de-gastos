@@ -1,0 +1,37 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'configuracion.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+_Configuracion _$ConfiguracionFromJson(Map<String, dynamic> json) =>
+    _Configuracion(
+      id: json['id'] as String,
+      limiteMensualBs: toDoubleNullable(json['limite_mensual_bs']),
+      limiteMensualUsd: toDoubleNullable(json['limite_mensual_usd']),
+      alertaPorcentaje: (json['alerta_porcentaje'] as num?)?.toInt() ?? 80,
+      monedaPrincipal: json['moneda_principal'] as String?,
+      saldoBase: toDoubleNullable(json['saldo_base']),
+      saldoFecha: json['saldo_fecha'] == null
+          ? null
+          : DateTime.parse(json['saldo_fecha'] as String),
+      metaAhorro: toDoubleNullable(json['meta_ahorro']),
+      metaAhorroMoneda: json['meta_ahorro_moneda'] as String?,
+      metaAhorroCategoria: json['meta_ahorro_categoria'] as String?,
+    );
+
+Map<String, dynamic> _$ConfiguracionToJson(_Configuracion instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'limite_mensual_bs': instance.limiteMensualBs,
+      'limite_mensual_usd': instance.limiteMensualUsd,
+      'alerta_porcentaje': instance.alertaPorcentaje,
+      'moneda_principal': instance.monedaPrincipal,
+      'saldo_base': instance.saldoBase,
+      'saldo_fecha': instance.saldoFecha?.toIso8601String(),
+      'meta_ahorro': instance.metaAhorro,
+      'meta_ahorro_moneda': instance.metaAhorroMoneda,
+      'meta_ahorro_categoria': instance.metaAhorroCategoria,
+    };
