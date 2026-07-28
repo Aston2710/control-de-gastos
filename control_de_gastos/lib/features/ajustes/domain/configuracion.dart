@@ -23,6 +23,11 @@ abstract class Configuracion with _$Configuracion {
     @JsonKey(name: 'meta_ahorro', fromJson: toDoubleNullable) double? metaAhorro,
     @JsonKey(name: 'meta_ahorro_moneda') String? metaAhorroMoneda,
     @JsonKey(name: 'meta_ahorro_categoria') String? metaAhorroCategoria,
+    // Ancla del ahorro total: euros que ya existían antes de `ahorroFecha`.
+    // Mismo patrón que saldoBase/saldoFecha, pero para la "segunda cuenta".
+    @JsonKey(name: 'ahorro_base_eur', fromJson: toDoubleNullable)
+    double? ahorroBaseEur,
+    @JsonKey(name: 'ahorro_fecha') DateTime? ahorroFecha,
   }) = _Configuracion;
 
   factory Configuracion.fromJson(Map<String, dynamic> json) =>

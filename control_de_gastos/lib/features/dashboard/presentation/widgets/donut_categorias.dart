@@ -46,8 +46,10 @@ class DonutCategorias extends StatelessWidget {
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // "Salió" y no "Gastado": el total incluye el traspaso al ahorro,
+              // que no es un gasto. Ver la nota de la tarjeta que lo contiene.
               const Text(
-                'Gastado',
+                'Salió',
                 style: TextStyle(
                   color: AppColors.textoSecundario,
                   fontSize: 11,

@@ -31,6 +31,15 @@ String formatearFechaLarga(DateTime fecha) {
       'de ${fecha.year}, ${_hhmm(fecha)}';
 }
 
+/// Etiqueta corta de un mes `2026-07` → "jul". Para ejes y barras estrechas.
+String etiquetaMesCorta(String mesCorte) {
+  final partes = mesCorte.split('-');
+  if (partes.length != 2) return mesCorte;
+  final mes = int.tryParse(partes[1]);
+  if (mes == null || mes < 1 || mes > 12) return mesCorte;
+  return _mesesCorto[mes - 1];
+}
+
 /// Etiqueta de un mes `2026-07` → "Julio 2026".
 String etiquetaMes(String mesCorte) {
   final partes = mesCorte.split('-');

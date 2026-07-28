@@ -11,6 +11,7 @@ import '../../../core/formato/moneda.dart';
 import '../../../core/tasas/tasa_service.dart';
 import '../../../core/widgets/estado_cargando.dart';
 import '../../../core/widgets/estado_error.dart';
+import '../../ahorro/presentation/widgets/tarjeta_ahorro_total.dart';
 import '../../ajustes/data/configuracion_repository.dart';
 import '../../ajustes/domain/configuracion.dart';
 import '../../categorias/presentation/categorias_providers.dart';
@@ -237,6 +238,10 @@ class _Contenido extends ConsumerWidget {
             'Montos en euro BCV · algunos movimientos aún no tienen euro',
           ),
         _TarjetaDinero(moneda: moneda),
+        const SizedBox(height: 14),
+        // Las dos cuentas juntas: lo que hay en el banco (Bs, arriba) y lo que
+        // ya está protegido en la reserva (€). El ahorro no depende del mes.
+        const TarjetaAhorroTotal(),
         const SizedBox(height: 14),
         _TarjetaBalance(resumen: resumen, moneda: moneda),
         const SizedBox(height: 14),
@@ -812,7 +817,20 @@ class _SeccionCategorias extends StatelessWidget {
     final total = resumen.salidas;
     return _Tarjeta(
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const _TituloTarjeta('Salidas de la cuenta'),
+          const SizedBox(height: 4),
+          Text(
+            resumen.ahorro > 0
+                // El ahorro sí aparece aquí a propósito: responde "¿a dónde se
+                // va el dinero que sale del banco?". Pero no es gasto, así que
+                // el total no coincide con el del balance ni el presupuesto.
+                ? 'Incluye el traspaso al ahorro, que no es un gasto'
+                : 'A dónde se fue el dinero que salió del banco',
+            style: const TextStyle(color: AppColors.textoTenue, fontSize: 11),
+          ),
+          const SizedBox(height: 16),
           Center(
             child: DonutCategorias(
               categorias: resumen.categorias,

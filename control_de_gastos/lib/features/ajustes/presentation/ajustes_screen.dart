@@ -234,8 +234,74 @@ class _Preferencias extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 14),
+        _SeccionAhorroBase(config: config),
+        const SizedBox(height: 14),
         _SeccionMeta(config: config),
       ],
+    );
+  }
+}
+
+/// Ancla del contador de ahorro total: los euros que ya tenías guardados antes
+/// de que la app tuviera historial de movimientos.
+class _SeccionAhorroBase extends ConsumerWidget {
+  const _SeccionAhorroBase({required this.config});
+
+  final Configuracion config;
+
+  Future<void> _editar(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final nuevo = await editarNumeroDialog(
+      context,
+      titulo: 'Ahorro previo (€)',
+      prefijo: '€ ',
+      inicial: config.ahorroBaseEur,
+    );
+    if (nuevo == null || !context.mounted) return;
+    try {
+      // Sin fecha: la base es anterior a todo el historial, así que se suma a
+      // todos los aportes y la trazabilidad por mes se conserva.
+      await ref
+          .read(configuracionRepositoryProvider)
+          .actualizarAhorroBase(config.id, nuevo);
+      ref.invalidate(configuracionProvider);
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(e is ApiException ? e.mensaje : 'No se pudo guardar.'),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final base = config.ahorroBaseEur;
+
+    return _Seccion(
+      titulo: 'Ahorro previo',
+      detalle:
+          'Los euros que ya tenías guardados antes del primer movimiento '
+          'registrado. Se suman al contador de ahorro total del inicio.',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _FilaValor(
+            etiqueta: 'Ahorro previo en €',
+            valor: (base != null && base > 0)
+                ? formatearEur(base)
+                : 'Sin definir',
+            onEditar: () => _editar(context, ref),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Déjalo sin definir si quieres contar solo desde lo que la app '
+            'registra. Esta parte no entra en el cálculo de cuánto ganaste '
+            'frente al bolívar, porque no sabemos a qué precio la compraste.',
+            style: TextStyle(color: AppColors.textoTenue, fontSize: 11),
+          ),
+        ],
+      ),
     );
   }
 }

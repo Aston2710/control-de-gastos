@@ -67,6 +67,30 @@ class ConfiguracionRepository {
     }
   }
 
+  /// Fija el ancla del ahorro total: cuántos euros ya tenías ahorrados.
+  ///
+  /// [fecha] null (el caso normal) significa "esta base es anterior a todo el
+  /// historial": se suma a **todos** los aportes registrados y la trazabilidad
+  /// por mes se conserva. Pasar una fecha descarta los aportes anteriores a
+  /// ella, y solo tiene sentido para re-anclar el contador desde cero.
+  Future<void> actualizarAhorroBase(
+    String id,
+    double baseEur, {
+    DateTime? fecha,
+  }) async {
+    try {
+      await _client
+          .from('configuracion')
+          .update({
+            'ahorro_base_eur': baseEur,
+            'ahorro_fecha': fecha?.toIso8601String(),
+          })
+          .eq('id', id);
+    } catch (e) {
+      throw mapearErrorSupabase(e);
+    }
+  }
+
   /// Fija el saldo base y la fecha de referencia ("tengo X a partir de ahora").
   Future<void> actualizarSaldo(
     String id,
