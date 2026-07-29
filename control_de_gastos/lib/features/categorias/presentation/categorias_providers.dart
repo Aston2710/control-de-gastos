@@ -96,5 +96,8 @@ final mapaCategoriasProvider = Provider<Map<String, Categoria>>((ref) {
 /// disponible; solo permanecen como registro en Movimientos.
 final categoriasExcluidasProvider = Provider<Set<String>>((ref) {
   final cats = ref.watch(categoriasProvider).value ?? [];
-  return {for (final c in cats) if (!c.contarEnEstadisticas) c.nombre};
+  return {
+    for (final c in cats)
+      if (!c.contarEnEstadisticas) c.nombre,
+  };
 });

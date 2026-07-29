@@ -163,9 +163,15 @@ class _Valorizacion extends StatelessWidget {
         const SizedBox(height: 14),
         const Divider(color: AppColors.bordeTarjeta, height: 1),
         const SizedBox(height: 12),
-        _Fila(etiqueta: 'Costó', valor: formatearBs(ahorro.costoBs, decimales: 0)),
+        _Fila(
+          etiqueta: 'Costó',
+          valor: formatearBs(ahorro.costoBs, decimales: 0),
+        ),
         const SizedBox(height: 6),
-        _Fila(etiqueta: 'Hoy vale', valor: formatearBs(valorAportado, decimales: 0)),
+        _Fila(
+          etiqueta: 'Hoy vale',
+          valor: formatearBs(valorAportado, decimales: 0),
+        ),
         const SizedBox(height: 10),
         Row(
           children: [
@@ -274,7 +280,8 @@ class _BarraPorMes extends StatelessWidget {
                       // Los meses más recientes van más sólidos: el degradado
                       // se lee como una línea de tiempo de izquierda a derecha.
                       color: verde.withValues(
-                        alpha: 0.4 + 0.6 * (i / (tramos.length - 1).clamp(1, 99)),
+                        alpha:
+                            0.4 + 0.6 * (i / (tramos.length - 1).clamp(1, 99)),
                       ),
                     ),
                   ),
@@ -317,9 +324,7 @@ class _Marco extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.tarjeta,
         borderRadius: BorderRadius.circular(AppDimens.radioTarjeta),
-        border: Border.all(
-          color: AppColors.entrada.withValues(alpha: 0.22),
-        ),
+        border: Border.all(color: AppColors.entrada.withValues(alpha: 0.22)),
       ),
       child: child,
     );

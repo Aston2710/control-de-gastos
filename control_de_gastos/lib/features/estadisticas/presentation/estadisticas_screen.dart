@@ -390,7 +390,10 @@ class _SelectorMonedaMini extends ConsumerWidget {
             GestureDetector(
               onTap: () => cambiarMoneda(ref, m),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 11,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: m == moneda ? AppColors.acento : Colors.transparent,
                   borderRadius: BorderRadius.circular(AppDimens.radioPill),

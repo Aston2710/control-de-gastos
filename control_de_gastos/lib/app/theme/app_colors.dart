@@ -17,7 +17,9 @@ abstract final class AppColors {
   // Semánticos de flujo
   static const Color entrada = Color(0xFF7FD6A4); // verde
   static const Color salida = Color(0xFFEA9C8D); // salmón
-  static const Color advertencia = Color(0xFFE3C98E); // ámbar (rechazado / alertas)
+  static const Color advertencia = Color(
+    0xFFE3C98E,
+  ); // ámbar (rechazado / alertas)
 
   // Texto
   static const Color textoPrimario = Color(0xFFE8EDF0);

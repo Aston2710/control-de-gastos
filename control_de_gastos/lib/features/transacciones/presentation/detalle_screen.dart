@@ -259,7 +259,9 @@ class _AvisoRechazado extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.advertencia.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.advertencia.withValues(alpha: 0.25)),
+        border: Border.all(
+          color: AppColors.advertencia.withValues(alpha: 0.25),
+        ),
       ),
       child: Row(
         children: [

@@ -153,9 +153,7 @@ ResumenMes calcularResumen(
   String? categoriaAhorro,
 }) {
   // Excluye de todos los cálculos las categorías marcadas como "no contar".
-  final visibles = tx
-      .where((t) => cuentaEnEstadisticas(t, catalogo))
-      .toList();
+  final visibles = tx.where((t) => cuentaEnEstadisticas(t, catalogo)).toList();
 
   var entradas = 0.0;
   var salidas = 0.0;
@@ -281,14 +279,13 @@ final resumenMesProvider = Provider.autoDispose<AsyncValue<ResumenMes>>((ref) {
   final moneda = ref.watch(monedaProvider);
   final catalogo = ref.watch(mapaCategoriasProvider);
   // La categoría de ahorro es la de la meta de ahorro (si está configurada).
-  final categoriaAhorro = ref.watch(configuracionProvider).value?.metaAhorroCategoria;
+  final categoriaAhorro = ref
+      .watch(configuracionProvider)
+      .value
+      ?.metaAhorroCategoria;
   return asyncTx.whenData(
-    (tx) => calcularResumen(
-      tx,
-      moneda,
-      catalogo,
-      categoriaAhorro: categoriaAhorro,
-    ),
+    (tx) =>
+        calcularResumen(tx, moneda, catalogo, categoriaAhorro: categoriaAhorro),
   );
 });
 
@@ -305,7 +302,10 @@ final gastoMesAnteriorProvider = Provider.autoDispose<double?>((ref) {
   final async = ref.watch(transaccionesMesAnteriorProvider);
   final moneda = ref.watch(monedaProvider);
   final catalogo = ref.watch(mapaCategoriasProvider);
-  final categoriaAhorro = ref.watch(configuracionProvider).value?.metaAhorroCategoria;
+  final categoriaAhorro = ref
+      .watch(configuracionProvider)
+      .value
+      ?.metaAhorroCategoria;
   final tx = async.value;
   if (tx == null) return null;
   var total = 0.0;

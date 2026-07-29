@@ -137,7 +137,9 @@ class _AnadirScreenState extends ConsumerState<AnadirScreen> {
             const SizedBox(height: 8),
             TextField(
               controller: _monto,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
               ],
@@ -172,7 +174,10 @@ class _AnadirScreenState extends ConsumerState<AnadirScreen> {
             GestureDetector(
               onTap: _elegirFecha,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.tarjeta,
                   borderRadius: BorderRadius.circular(16),
@@ -277,7 +282,12 @@ class _ToggleTipo extends StatelessWidget {
       child: Row(
         children: [
           _opcion('Gasto', esGasto, AppColors.salida, () => onCambio(true)),
-          _opcion('Entrada', !esGasto, AppColors.entrada, () => onCambio(false)),
+          _opcion(
+            'Entrada',
+            !esGasto,
+            AppColors.entrada,
+            () => onCambio(false),
+          ),
         ],
       ),
     );

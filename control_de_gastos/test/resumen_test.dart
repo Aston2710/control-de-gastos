@@ -36,7 +36,11 @@ void main() {
       _tx(tipo: 'salida', montoBs: 30, categoria: 'Comida'),
       _tx(tipo: 'salida', montoBs: 20), // sin categoría
       _tx(tipo: 'rechazado', montoBs: 0), // no cuenta
-      _tx(tipo: 'salida', montoBs: 10, categoria: 'NoExiste'), // orfana → Sin categoría
+      _tx(
+        tipo: 'salida',
+        montoBs: 10,
+        categoria: 'NoExiste',
+      ), // orfana → Sin categoría
     ];
 
     final r = calcularResumen(tx, MonedaApp.bs, catalogo);
@@ -147,7 +151,13 @@ void main() {
     final desde = DateTime(2026, 7, 1);
     final tx = [
       _tx(tipo: 'entrada', montoBs: 1000000, categoria: 'Papá', dia: 5),
-      _tx(tipo: 'salida', montoBs: 600000, comisionBs: 1800, categoria: 'Papá', dia: 6),
+      _tx(
+        tipo: 'salida',
+        montoBs: 600000,
+        comisionBs: 1800,
+        categoria: 'Papá',
+        dia: 6,
+      ),
       _tx(tipo: 'salida', montoBs: 200, comisionBs: 5, dia: 6),
     ];
 

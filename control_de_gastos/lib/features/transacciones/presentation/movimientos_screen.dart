@@ -82,7 +82,8 @@ class MovimientosScreen extends ConsumerWidget {
                   if (lista.isEmpty) {
                     return EstadoVacio(
                       titulo: 'Sin movimientos',
-                      detalle: filtros.hayAvanzados ||
+                      detalle:
+                          filtros.hayAvanzados ||
                               filtros.tipo != FiltroMovimientos.todo
                           ? 'No hay movimientos para estos filtros.'
                           : 'Aún no hay movimientos.',
@@ -112,9 +113,7 @@ class MovimientosScreen extends ConsumerWidget {
                           padding: const EdgeInsets.only(bottom: 6),
                           child: TransaccionTile(
                             transaccion: t,
-                            colorChip: cat != null
-                                ? Color(cat.colorHex)
-                                : null,
+                            colorChip: cat != null ? Color(cat.colorHex) : null,
                             onTap: () =>
                                 context.push('/movimientos/detalle', extra: t),
                           ),
@@ -182,7 +181,9 @@ class MovimientosScreen extends ConsumerWidget {
     final items = <Object>[];
     String? mesActual;
     for (final t in tx) {
-      final mes = t.mesCorte ?? '${t.fecha.year}-${t.fecha.month.toString().padLeft(2, '0')}';
+      final mes =
+          t.mesCorte ??
+          '${t.fecha.year}-${t.fecha.month.toString().padLeft(2, '0')}';
       if (mes != mesActual) {
         mesActual = mes;
         items.add(mes);
@@ -245,10 +246,7 @@ class _BarraFiltros extends StatelessWidget {
           const SizedBox(width: 8),
         ],
         const Spacer(),
-        _BotonFiltros(
-          activo: filtros.hayAvanzados,
-          onTap: onAbrirFiltros,
-        ),
+        _BotonFiltros(activo: filtros.hayAvanzados, onTap: onAbrirFiltros),
       ],
     );
   }

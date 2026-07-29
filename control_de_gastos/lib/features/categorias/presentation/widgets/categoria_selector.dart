@@ -71,9 +71,7 @@ class _Chip extends StatelessWidget {
         decoration: BoxDecoration(
           color: activo ? color.withValues(alpha: 0.18) : AppColors.tarjeta,
           borderRadius: BorderRadius.circular(AppDimens.radioPill),
-          border: Border.all(
-            color: activo ? color : AppColors.bordeTarjeta,
-          ),
+          border: Border.all(color: activo ? color : AppColors.bordeTarjeta),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -87,7 +85,9 @@ class _Chip extends StatelessWidget {
             Text(
               texto,
               style: TextStyle(
-                color: activo ? AppColors.textoPrimario : AppColors.textoSecundario,
+                color: activo
+                    ? AppColors.textoPrimario
+                    : AppColors.textoSecundario,
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
               ),

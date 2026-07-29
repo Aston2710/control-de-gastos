@@ -85,7 +85,12 @@ class CategoriasScreen extends ConsumerWidget {
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(AppDimens.padScreen, 8, AppDimens.padScreen, 0),
+          padding: const EdgeInsets.fromLTRB(
+            AppDimens.padScreen,
+            8,
+            AppDimens.padScreen,
+            0,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

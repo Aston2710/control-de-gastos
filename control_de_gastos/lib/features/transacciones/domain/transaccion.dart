@@ -17,12 +17,14 @@ abstract class Transaccion with _$Transaccion {
     required DateTime fecha,
     required String tipo,
     String? subtipo,
-    @JsonKey(name: 'monto_bs', fromJson: toDoubleNonNull) required double montoBs,
+    @JsonKey(name: 'monto_bs', fromJson: toDoubleNonNull)
+    required double montoBs,
     @JsonKey(name: 'tasa_dolar', fromJson: toDoubleNullable) double? tasaDolar,
     @JsonKey(name: 'monto_usd', fromJson: toDoubleNullable) double? montoUsd,
     @JsonKey(name: 'tasa_euro', fromJson: toDoubleNullable) double? tasaEuro,
     @JsonKey(name: 'monto_eur', fromJson: toDoubleNullable) double? montoEur,
-    @JsonKey(name: 'comision_bs', fromJson: toDoubleNullable) double? comisionBs,
+    @JsonKey(name: 'comision_bs', fromJson: toDoubleNullable)
+    double? comisionBs,
     @JsonKey(name: 'comision_fuente') String? comisionFuente,
     String? referencia,
     @JsonKey(name: 'celular_origen') String? celularOrigen,
@@ -34,7 +36,9 @@ abstract class Transaccion with _$Transaccion {
     String? categoria,
     String? concepto,
     String? nota,
-    @JsonKey(fromJson: toStringList) @Default(<String>[]) List<String> etiquetas,
+    @JsonKey(fromJson: toStringList)
+    @Default(<String>[])
+    List<String> etiquetas,
     @JsonKey(name: 'mes_corte') String? mesCorte,
   }) = _Transaccion;
 

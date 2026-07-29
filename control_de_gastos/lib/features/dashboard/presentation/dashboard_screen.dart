@@ -11,7 +11,8 @@ import '../../../core/formato/moneda.dart';
 import '../../../core/tasas/tasa_service.dart';
 import '../../../core/widgets/estado_cargando.dart';
 import '../../../core/widgets/estado_error.dart';
-import '../../ahorro/presentation/widgets/tarjeta_ahorro_total.dart';
+import '../../ahorro/presentation/ahorro_providers.dart';
+import '../../ahorro/presentation/vista_ahorro.dart';
 import '../../ajustes/data/configuracion_repository.dart';
 import '../../ajustes/domain/configuracion.dart';
 import '../../categorias/presentation/categorias_providers.dart';
@@ -21,6 +22,7 @@ import '../../transacciones/presentation/widgets/transaccion_tile.dart';
 import 'dashboard_providers.dart';
 import 'widgets/barras_gasto.dart';
 import 'widgets/donut_categorias.dart';
+import 'widgets/selector_cuenta.dart';
 import 'widgets/tarjeta_meta_ahorro.dart';
 
 class DashboardScreen extends ConsumerWidget {
@@ -31,6 +33,7 @@ class DashboardScreen extends ConsumerWidget {
     final mes = ref.watch(mesSeleccionadoProvider);
     final moneda = ref.watch(monedaProvider);
     final asyncResumen = ref.watch(resumenMesProvider);
+    final cuenta = ref.watch(cuentaVistaProvider);
 
     return SafeArea(
       child: RefreshIndicator(
@@ -52,25 +55,33 @@ class DashboardScreen extends ConsumerWidget {
             24,
           ),
           children: [
-            _Cabecera(mes: mes, moneda: moneda),
-            const SizedBox(height: 18),
-            asyncResumen.when(
-              loading: () => const Padding(
-                padding: EdgeInsets.only(top: 60),
-                child: EstadoCargando(),
-              ),
-              error: (e, _) => Padding(
-                padding: const EdgeInsets.only(top: 40),
-                child: EstadoError(
-                  mensaje: e is ApiException
-                      ? e.mensaje
-                      : 'No se pudo cargar el resumen.',
-                  onReintentar: () =>
-                      ref.invalidate(transaccionesDelMesProvider),
+            const SelectorCuenta(),
+            const SizedBox(height: 16),
+            // La cuenta de ahorro no tiene selector de mes ni de moneda: es
+            // patrimonio acumulado y su unidad es el €.
+            if (cuenta == CuentaVista.ahorro)
+              const VistaAhorro()
+            else ...[
+              _Cabecera(mes: mes, moneda: moneda),
+              const SizedBox(height: 18),
+              asyncResumen.when(
+                loading: () => const Padding(
+                  padding: EdgeInsets.only(top: 60),
+                  child: EstadoCargando(),
                 ),
+                error: (e, _) => Padding(
+                  padding: const EdgeInsets.only(top: 40),
+                  child: EstadoError(
+                    mensaje: e is ApiException
+                        ? e.mensaje
+                        : 'No se pudo cargar el resumen.',
+                    onReintentar: () =>
+                        ref.invalidate(transaccionesDelMesProvider),
+                  ),
+                ),
+                data: (resumen) => _Contenido(resumen: resumen, moneda: moneda),
               ),
-              data: (resumen) => _Contenido(resumen: resumen, moneda: moneda),
-            ),
+            ],
           ],
         ),
       ),
@@ -113,9 +124,8 @@ class _Cabecera extends ConsumerWidget {
                 habilitado: !esMesActual,
                 onTap: esMesActual
                     ? null
-                    : () => ref
-                          .read(mesSeleccionadoProvider.notifier)
-                          .state = mesSiguiente(mes),
+                    : () => ref.read(mesSeleccionadoProvider.notifier).state =
+                          mesSiguiente(mes),
               ),
             ],
           ),
@@ -181,7 +191,10 @@ class _SelectorMoneda extends ConsumerWidget {
             GestureDetector(
               onTap: () => cambiarMoneda(ref, m),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: m == moneda ? AppColors.acento : Colors.transparent,
                   borderRadius: BorderRadius.circular(AppDimens.radioPill),
@@ -231,17 +244,12 @@ class _Contenido extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (moneda == MonedaApp.usd)
-          const _NotaMoneda('Montos en dólar BCV'),
+        if (moneda == MonedaApp.usd) const _NotaMoneda('Montos en dólar BCV'),
         if (moneda == MonedaApp.eur)
           const _NotaMoneda(
             'Montos en euro BCV · algunos movimientos aún no tienen euro',
           ),
         _TarjetaDinero(moneda: moneda),
-        const SizedBox(height: 14),
-        // Las dos cuentas juntas: lo que hay en el banco (Bs, arriba) y lo que
-        // ya está protegido en la reserva (€). El ahorro no depende del mes.
-        const TarjetaAhorroTotal(),
         const SizedBox(height: 14),
         _TarjetaBalance(resumen: resumen, moneda: moneda),
         const SizedBox(height: 14),
@@ -579,7 +587,8 @@ class _TarjetaDinero extends ConsumerWidget {
 
           final mostrado = _mostrar(valorBs, tasas);
           final texto = mostrado?.$1 ?? formatearBs(valorBs);
-          final nota = mostrado?.$2 ??
+          final nota =
+              mostrado?.$2 ??
               (moneda != MonedaApp.bs ? 'sin tasa; se muestra en Bs' : null);
 
           return Row(

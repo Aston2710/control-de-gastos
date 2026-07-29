@@ -59,7 +59,9 @@ class AjustesScreen extends ConsumerWidget {
                           color: m == moneda
                               ? AppColors.acento
                               : AppColors.fondoPantalla,
-                          borderRadius: BorderRadius.circular(AppDimens.radioPill),
+                          borderRadius: BorderRadius.circular(
+                            AppDimens.radioPill,
+                          ),
                           border: Border.all(color: AppColors.bordeTarjeta),
                         ),
                         child: Text(
@@ -372,7 +374,9 @@ class _SeccionMeta extends ConsumerWidget {
                         color: m == moneda
                             ? AppColors.acento
                             : AppColors.fondoPantalla,
-                        borderRadius: BorderRadius.circular(AppDimens.radioPill),
+                        borderRadius: BorderRadius.circular(
+                          AppDimens.radioPill,
+                        ),
                         border: Border.all(color: AppColors.bordeTarjeta),
                       ),
                       child: Text(
@@ -451,7 +455,9 @@ class _SeccionMeta extends ConsumerWidget {
                         color: catSel == c.nombre
                             ? Color(c.colorHex).withValues(alpha: 0.18)
                             : AppColors.fondoPantalla,
-                        borderRadius: BorderRadius.circular(AppDimens.radioPill),
+                        borderRadius: BorderRadius.circular(
+                          AppDimens.radioPill,
+                        ),
                         border: Border.all(
                           color: catSel == c.nombre
                               ? Color(c.colorHex)
@@ -567,10 +573,7 @@ class _FilaValor extends StatelessWidget {
             ),
           ),
         ),
-        Text(
-          valor,
-          style: AppTheme.numero(size: 14, weight: FontWeight.w700),
-        ),
+        Text(valor, style: AppTheme.numero(size: 14, weight: FontWeight.w700)),
         IconButton(
           onPressed: onEditar,
           icon: const Icon(
@@ -616,7 +619,9 @@ class _Stepper extends StatelessWidget {
         child: Text(
           texto,
           style: TextStyle(
-            color: onTap == null ? AppColors.textoTenue : AppColors.textoAzulado,
+            color: onTap == null
+                ? AppColors.textoTenue
+                : AppColors.textoAzulado,
             fontSize: 18,
             fontWeight: FontWeight.w800,
           ),

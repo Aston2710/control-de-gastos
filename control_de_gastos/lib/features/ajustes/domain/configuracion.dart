@@ -20,7 +20,8 @@ abstract class Configuracion with _$Configuracion {
     @JsonKey(name: 'moneda_principal') String? monedaPrincipal,
     @JsonKey(name: 'saldo_base', fromJson: toDoubleNullable) double? saldoBase,
     @JsonKey(name: 'saldo_fecha') DateTime? saldoFecha,
-    @JsonKey(name: 'meta_ahorro', fromJson: toDoubleNullable) double? metaAhorro,
+    @JsonKey(name: 'meta_ahorro', fromJson: toDoubleNullable)
+    double? metaAhorro,
     @JsonKey(name: 'meta_ahorro_moneda') String? metaAhorroMoneda,
     @JsonKey(name: 'meta_ahorro_categoria') String? metaAhorroCategoria,
     // Ancla del ahorro total: euros que ya existían antes de `ahorroFecha`.

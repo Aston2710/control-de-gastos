@@ -31,5 +31,6 @@ String formatearEur(double valor, {int decimales = 2}) =>
 
 /// Formatea según la moneda elegida: `true` = Bs, `false` = $ BCV.
 String formatearMoneda(double valor, {required bool enBs, int decimales = 2}) =>
-    enBs ? formatearBs(valor, decimales: decimales)
-        : formatearUsd(valor, decimales: decimales);
+    enBs
+    ? formatearBs(valor, decimales: decimales)
+    : formatearUsd(valor, decimales: decimales);

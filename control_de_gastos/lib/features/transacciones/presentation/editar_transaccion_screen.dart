@@ -81,7 +81,9 @@ class _EditarTransaccionScreenState
     } catch (e) {
       setState(() => _guardando = false);
       messenger.showSnackBar(
-        SnackBar(content: Text(e is ApiException ? e.mensaje : 'No se pudo guardar.')),
+        SnackBar(
+          content: Text(e is ApiException ? e.mensaje : 'No se pudo guardar.'),
+        ),
       );
     }
   }
@@ -92,7 +94,12 @@ class _EditarTransaccionScreenState
       backgroundColor: AppColors.fondoPantalla,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(AppDimens.padScreen, 8, AppDimens.padScreen, 24),
+          padding: const EdgeInsets.fromLTRB(
+            AppDimens.padScreen,
+            8,
+            AppDimens.padScreen,
+            24,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

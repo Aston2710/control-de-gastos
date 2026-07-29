@@ -164,7 +164,8 @@ class _FiltrosMovimientosSheetState
             const SizedBox(height: 12),
             _SwitchFila(
               titulo: "Ocultar 'no cuenta'",
-              subtitulo: 'Esconde las categorías que no cuentan en estadísticas.',
+              subtitulo:
+                  'Esconde las categorías que no cuentan en estadísticas.',
               valor: _draft.ocultarNoCuenta,
               onCambio: (v) =>
                   setState(() => _draft = _draft.copyWith(ocultarNoCuenta: v)),
@@ -310,8 +311,18 @@ class _FiltrosMovimientosSheetState
 
 String _etiquetaRango(DateTimeRange r) {
   const meses = [
-    'ene', 'feb', 'mar', 'abr', 'may', 'jun',
-    'jul', 'ago', 'sep', 'oct', 'nov', 'dic',
+    'ene',
+    'feb',
+    'mar',
+    'abr',
+    'may',
+    'jun',
+    'jul',
+    'ago',
+    'sep',
+    'oct',
+    'nov',
+    'dic',
   ];
   String d(DateTime f) => '${f.day} ${meses[f.month - 1]}';
   return '${d(r.start)} – ${d(r.end)}';

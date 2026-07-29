@@ -76,7 +76,9 @@ class FiltrosMovimientos {
       soloTarjeta: soloTarjeta ?? this.soloTarjeta,
       soloSinCategoria: soloSinCategoria ?? this.soloSinCategoria,
       ocultarNoCuenta: ocultarNoCuenta ?? this.ocultarNoCuenta,
-      categoria: categoria == _sinCambio ? this.categoria : categoria as String?,
+      categoria: categoria == _sinCambio
+          ? this.categoria
+          : categoria as String?,
       rango: rango == _sinCambio ? this.rango : rango as DateTimeRange?,
     );
   }
