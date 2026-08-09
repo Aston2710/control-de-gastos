@@ -11,8 +11,6 @@ import '../../../core/formato/moneda.dart';
 import '../../../core/tasas/tasa_service.dart';
 import '../../../core/widgets/estado_cargando.dart';
 import '../../../core/widgets/estado_error.dart';
-import '../../ahorro/presentation/ahorro_providers.dart';
-import '../../ahorro/presentation/vista_ahorro.dart';
 import '../../ajustes/data/configuracion_repository.dart';
 import '../../ajustes/domain/configuracion.dart';
 import '../../categorias/presentation/categorias_providers.dart';
@@ -22,7 +20,6 @@ import '../../transacciones/presentation/widgets/transaccion_tile.dart';
 import 'dashboard_providers.dart';
 import 'widgets/barras_gasto.dart';
 import 'widgets/donut_categorias.dart';
-import 'widgets/selector_cuenta.dart';
 import 'widgets/tarjeta_meta_ahorro.dart';
 
 class DashboardScreen extends ConsumerWidget {
@@ -33,7 +30,6 @@ class DashboardScreen extends ConsumerWidget {
     final mes = ref.watch(mesSeleccionadoProvider);
     final moneda = ref.watch(monedaProvider);
     final asyncResumen = ref.watch(resumenMesProvider);
-    final cuenta = ref.watch(cuentaVistaProvider);
 
     return SafeArea(
       child: RefreshIndicator(
@@ -55,33 +51,25 @@ class DashboardScreen extends ConsumerWidget {
             24,
           ),
           children: [
-            const SelectorCuenta(),
-            const SizedBox(height: 16),
-            // La cuenta de ahorro no tiene selector de mes ni de moneda: es
-            // patrimonio acumulado y su unidad es el €.
-            if (cuenta == CuentaVista.ahorro)
-              const VistaAhorro()
-            else ...[
-              _Cabecera(mes: mes, moneda: moneda),
-              const SizedBox(height: 18),
-              asyncResumen.when(
-                loading: () => const Padding(
-                  padding: EdgeInsets.only(top: 60),
-                  child: EstadoCargando(),
-                ),
-                error: (e, _) => Padding(
-                  padding: const EdgeInsets.only(top: 40),
-                  child: EstadoError(
-                    mensaje: e is ApiException
-                        ? e.mensaje
-                        : 'No se pudo cargar el resumen.',
-                    onReintentar: () =>
-                        ref.invalidate(transaccionesDelMesProvider),
-                  ),
-                ),
-                data: (resumen) => _Contenido(resumen: resumen, moneda: moneda),
+            _Cabecera(mes: mes, moneda: moneda),
+            const SizedBox(height: 18),
+            asyncResumen.when(
+              loading: () => const Padding(
+                padding: EdgeInsets.only(top: 60),
+                child: EstadoCargando(),
               ),
-            ],
+              error: (e, _) => Padding(
+                padding: const EdgeInsets.only(top: 40),
+                child: EstadoError(
+                  mensaje: e is ApiException
+                      ? e.mensaje
+                      : 'No se pudo cargar el resumen.',
+                  onReintentar: () =>
+                      ref.invalidate(transaccionesDelMesProvider),
+                ),
+              ),
+              data: (resumen) => _Contenido(resumen: resumen, moneda: moneda),
+            ),
           ],
         ),
       ),

@@ -29,6 +29,15 @@ String formatearUsd(double valor, {int decimales = 2}) =>
 String formatearEur(double valor, {int decimales = 2}) =>
     '€ ${_fmt(valor, decimales)}';
 
+/// USDT (el dólar de Binance). No tiene tasa BCV: se muestra tal cual.
+String formatearUsdt(double valor, {int decimales = 2}) =>
+    'USDT ${_fmt(valor, decimales)}';
+
+/// Formatea un monto con un símbolo arbitrario, sin conversión de tasa.
+/// Lo usan los bolsillos de ahorro, que llevan su propia moneda.
+String formatearConSimbolo(double valor, String simbolo, {int decimales = 2}) =>
+    '$simbolo ${_fmt(valor, decimales)}';
+
 /// Formatea según la moneda elegida: `true` = Bs, `false` = $ BCV.
 String formatearMoneda(double valor, {required bool enBs, int decimales = 2}) =>
     enBs

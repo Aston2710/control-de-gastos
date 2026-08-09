@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_dimens.dart';
 import '../../../../app/theme/app_theme.dart';
-import '../../../ahorro/presentation/ahorro_providers.dart';
 import '../dashboard_providers.dart';
 
 /// Tarjeta de progreso de la meta de ahorro del mes.
@@ -32,8 +32,8 @@ class TarjetaMetaAhorro extends ConsumerWidget {
     }
 
     return GestureDetector(
-      // Long-press: salta a la cuenta de ahorro con el histórico completo.
-      onLongPress: () => verCuenta(ref, CuentaVista.ahorro),
+      // Long-press: abre la pantalla de ahorro (cuánto hay guardado y dónde).
+      onLongPress: () => context.push('/inicio/ahorro'),
       child: Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
@@ -172,20 +172,30 @@ class TarjetaMetaAhorro extends ConsumerWidget {
               metaTexto,
               style: const TextStyle(color: AppColors.textoTenue, fontSize: 11),
             ),
-            const SizedBox(height: 6),
-            const Row(
-              children: [
-                Icon(
-                  Icons.touch_app_outlined,
-                  size: 12,
-                  color: AppColors.textoTenue,
+            const SizedBox(height: 12),
+            const Divider(color: AppColors.bordeTarjeta, height: 1),
+            // Entrada visible a la pantalla de ahorro. El long-press de la
+            // tarjeta hace lo mismo, pero un gesto oculto no basta como única
+            // puerta de acceso.
+            InkWell(
+              onTap: () => context.push('/inicio/ahorro'),
+              child: const Padding(
+                padding: EdgeInsets.only(top: 12),
+                child: Row(
+                  children: [
+                    Text(
+                      'Ver cuánto tengo ahorrado',
+                      style: TextStyle(
+                        color: verde,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Spacer(),
+                    Icon(Icons.chevron_right_rounded, size: 18, color: verde),
+                  ],
                 ),
-                SizedBox(width: 5),
-                Text(
-                  'Mantén presionado para ver todo tu ahorro',
-                  style: TextStyle(color: AppColors.textoTenue, fontSize: 10.5),
-                ),
-              ],
+              ),
             ),
           ],
         ),

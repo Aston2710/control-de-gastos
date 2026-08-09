@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import '../features/ahorro/presentation/ahorro_screen.dart';
 import '../features/ajustes/presentation/ajustes_screen.dart';
 import '../features/categorias/presentation/categorias_screen.dart';
 import '../features/dashboard/presentation/dashboard_screen.dart';
@@ -25,6 +26,12 @@ final GoRouter appRouter = GoRouter(
             GoRoute(
               path: '/inicio',
               builder: (context, state) => const DashboardScreen(),
+              routes: [
+                GoRoute(
+                  path: 'ahorro',
+                  builder: (context, state) => const AhorroScreen(),
+                ),
+              ],
             ),
           ],
         ),

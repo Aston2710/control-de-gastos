@@ -77,8 +77,10 @@ class _Contenido extends StatelessWidget {
         Row(
           children: [
             const Expanded(
+              // No es "el ahorro total": ese lo lleva el usuario en los
+              // bolsillos. Esto es solo lo que ha salido del banco.
               child: Text(
-                'Ahorro total',
+                'Salió del banco',
                 style: TextStyle(
                   color: AppColors.textoSecundario,
                   fontSize: 13,

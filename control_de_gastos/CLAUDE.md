@@ -38,11 +38,23 @@ siempre disponible y ya tiene políticas RLS listas para el rol `anon`.
 ### Qué puede hacer la app (según RLS del rol `anon`)
 | Tabla | Operaciones permitidas |
 |---|---|
-| `transacciones` | SELECT, UPDATE |
+| `transacciones` | SELECT, UPDATE, INSERT (solo movimientos manuales) |
 | `configuracion` | SELECT, UPDATE |
 | `cierres_mensuales` | SELECT |
+| `ahorro_bolsillos` | SELECT, INSERT, UPDATE, DELETE |
+| `ahorro_movimientos` | SELECT, INSERT, UPDATE, DELETE |
 
-- La app NO inserta ni borra transacciones (RLS no lo permite; modelo solo-ingesta).
+- La app NO borra transacciones del banco (modelo solo-ingesta); solo inserta las
+  que registra el usuario a mano (`email_id` con prefijo `manual-`).
+- **El ahorro sí lo administra la app por completo.** `ahorro_bolsillos` (dónde está
+  guardado: efectivo, Binance…) y `ahorro_movimientos` (aportes y retiros) son tablas
+  propias del usuario, no de la ingesta. El saldo de un bolsillo NO se guarda: es la
+  suma de sus movimientos, así no puede quedar desincronizado.
+- El ahorro lleva su propia moneda (`usdt` por defecto, el dólar de Binance) y **no se
+  convierte a Bs**: los saldos se muestran en su unidad. Monedas distintas no se suman
+  entre sí.
+- Lo que sale del banco hacia la categoría de ahorro es histórico (`Salió del banco`),
+  NO el saldo: el banco no sabe dónde quedó el dinero ni se entera de los retiros.
 - `resumen` y `estadisticas` NO son tablas: se calculan en el cliente a partir de las
   `transacciones` del mes.
 - Aunque a nivel de BD el UPDATE de `transacciones` no restringe columnas, por disciplina

@@ -1,30 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart';
 
 import '../../dashboard/presentation/dashboard_providers.dart';
 import '../../transacciones/domain/transaccion.dart';
 import '../../transacciones/presentation/transacciones_providers.dart';
 import '../domain/ahorro_total.dart';
-
-/// Las dos cuentas que maneja la app. El inicio muestra una a la vez.
-enum CuentaVista {
-  /// Flujo de caja del banco, en Bs y por mes.
-  banco,
-
-  /// Reserva acumulada, en € y sobre todo el historial.
-  ahorro,
-}
-
-/// Cuenta que se está viendo en el inicio. Arranca siempre en el banco: el
-/// ahorro es consulta ocasional, no la vista por defecto.
-final cuentaVistaProvider = StateProvider<CuentaVista>(
-  (ref) => CuentaVista.banco,
-);
-
-/// Cambia de cuenta. Lo usan el selector del inicio y el long-press de la
-/// tarjeta de meta de ahorro.
-void verCuenta(WidgetRef ref, CuentaVista cuenta) =>
-    ref.read(cuentaVistaProvider.notifier).state = cuenta;
 
 /// Categoría que cuenta como ahorro.
 ///
