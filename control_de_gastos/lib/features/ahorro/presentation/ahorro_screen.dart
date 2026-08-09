@@ -194,7 +194,7 @@ class _FilaBolsillo extends ConsumerWidget {
           .registrarMovimiento(
             bolsilloId: bolsillo.id,
             monto: nuevo.monto,
-            fecha: DateTime.now(),
+            fecha: nuevo.fecha,
             nota: nuevo.nota,
           );
       refrescarAhorro(ref);

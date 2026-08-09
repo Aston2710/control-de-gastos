@@ -45,6 +45,13 @@ String formatearFechaRelativa(DateTime fecha) {
   return '${fecha.day} ${_mesesCorto[fecha.month - 1]} · ${_hhmm(fecha)}';
 }
 
+/// "16 jul 2026". Para pastillas y selectores donde no cabe la fecha larga.
+String formatearFechaCorta(DateTime fecha) =>
+    '${fecha.day} ${_mesesCorto[fecha.month - 1]} ${fecha.year}';
+
+/// "18:14".
+String formatearHora(DateTime fecha) => _hhmm(fecha);
+
 /// "16 de julio de 2026, 18:14".
 String formatearFechaLarga(DateTime fecha) {
   return '${fecha.day} de ${_mesesLargo[fecha.month - 1].toLowerCase()} '

@@ -2,14 +2,21 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_dimens.dart';
+import '../../../../core/formato/fecha.dart';
 import '../../domain/bolsillo.dart';
 
-/// Resultado de registrar un movimiento: monto ya con signo y nota opcional.
+/// Resultado de registrar un movimiento: monto con signo, cuándo ocurrió y
+/// una nota opcional.
 class NuevoMovimiento {
-  const NuevoMovimiento({required this.monto, this.nota});
+  const NuevoMovimiento({required this.monto, required this.fecha, this.nota});
 
   /// Positivo = aporte, negativo = retiro.
   final double monto;
+
+  /// Cuándo se compró o se retiró. Puede ser anterior a ahora: el movimiento
+  /// se registra cuando el usuario se acuerda, no cuando ocurrió.
+  final DateTime fecha;
+
   final String? nota;
 }
 
@@ -59,11 +66,54 @@ class _FormularioState extends State<_Formulario> {
   bool _esAporte = true;
   String? _error;
 
+  /// Cuándo ocurrió. Arranca en "ahora", que es el caso normal.
+  DateTime _fecha = DateTime.now();
+
   @override
   void dispose() {
     _monto.dispose();
     _nota.dispose();
     super.dispose();
+  }
+
+  Future<void> _elegirFecha() async {
+    final ahora = DateTime.now();
+    final dia = await showDatePicker(
+      context: context,
+      initialDate: _fecha,
+      firstDate: DateTime(ahora.year - 5),
+      // Un movimiento ya ocurrió: no tiene sentido fecharlo en el futuro.
+      lastDate: ahora,
+      helpText: 'Fecha del movimiento',
+    );
+    if (dia == null || !mounted) return;
+    setState(() {
+      _fecha = DateTime(
+        dia.year,
+        dia.month,
+        dia.day,
+        _fecha.hour,
+        _fecha.minute,
+      );
+    });
+  }
+
+  Future<void> _elegirHora() async {
+    final hora = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_fecha),
+      helpText: 'Hora del movimiento',
+    );
+    if (hora == null || !mounted) return;
+    setState(() {
+      _fecha = DateTime(
+        _fecha.year,
+        _fecha.month,
+        _fecha.day,
+        hora.hour,
+        hora.minute,
+      );
+    });
   }
 
   void _guardar() {
@@ -82,7 +132,11 @@ class _FormularioState extends State<_Formulario> {
     }
     Navigator.pop(
       context,
-      NuevoMovimiento(monto: _esAporte ? valor : -valor, nota: _nota.text),
+      NuevoMovimiento(
+        monto: _esAporte ? valor : -valor,
+        fecha: _fecha,
+        nota: _nota.text,
+      ),
     );
   }
 
@@ -179,7 +233,38 @@ class _FormularioState extends State<_Formulario> {
               if (_error != null) setState(() => _error = null);
             },
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 16),
+          const Text(
+            'Cuándo',
+            style: TextStyle(
+              color: AppColors.textoSecundario,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                flex: 3,
+                child: _Pastilla(
+                  icono: Icons.calendar_today_rounded,
+                  texto: formatearFechaCorta(_fecha),
+                  onTap: _elegirFecha,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 2,
+                child: _Pastilla(
+                  icono: Icons.schedule_rounded,
+                  texto: formatearHora(_fecha),
+                  onTap: _elegirHora,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
           TextField(
             controller: _nota,
             style: const TextStyle(color: AppColors.textoPrimario),
@@ -212,6 +297,52 @@ class _FormularioState extends State<_Formulario> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Pastilla tocable con un icono y un valor: la fecha y la hora del movimiento.
+class _Pastilla extends StatelessWidget {
+  const _Pastilla({
+    required this.icono,
+    required this.texto,
+    required this.onTap,
+  });
+
+  final IconData icono;
+  final String texto;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        decoration: BoxDecoration(
+          color: AppColors.fondoPantalla,
+          borderRadius: BorderRadius.circular(AppDimens.radioTarjetaSm),
+          border: Border.all(color: AppColors.bordeTarjeta),
+        ),
+        child: Row(
+          children: [
+            Icon(icono, size: 14, color: AppColors.textoTenue),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                texto,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AppColors.textoPrimario,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
