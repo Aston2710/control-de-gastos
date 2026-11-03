@@ -15,9 +15,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Configuracion {
 
- String get id;@JsonKey(name: 'limite_mensual_bs', fromJson: toDoubleNullable) double? get limiteMensualBs;@JsonKey(name: 'limite_mensual_usd', fromJson: toDoubleNullable) double? get limiteMensualUsd;@JsonKey(name: 'alerta_porcentaje') int get alertaPorcentaje;@JsonKey(name: 'moneda_principal') String? get monedaPrincipal;@JsonKey(name: 'saldo_base', fromJson: toDoubleNullable) double? get saldoBase;@JsonKey(name: 'saldo_fecha') DateTime? get saldoFecha;@JsonKey(name: 'meta_ahorro', fromJson: toDoubleNullable) double? get metaAhorro;@JsonKey(name: 'meta_ahorro_moneda') String? get metaAhorroMoneda;@JsonKey(name: 'meta_ahorro_categoria') String? get metaAhorroCategoria;// Ancla del ahorro total: euros que ya existían antes de `ahorroFecha`.
+ String get id;@JsonKey(name: 'limite_mensual_bs', fromJson: toDoubleNullable) double? get limiteMensualBs;@JsonKey(name: 'limite_mensual_usd', fromJson: toDoubleNullable) double? get limiteMensualUsd;@JsonKey(name: 'alerta_porcentaje') int get alertaPorcentaje;@JsonKey(name: 'moneda_principal') String? get monedaPrincipal;@JsonKey(name: 'saldo_base', fromJson: toDoubleNullable) double? get saldoBase;@JsonKey(name: 'saldo_fecha', fromJson: toFechaLocalNullable) DateTime? get saldoFecha;@JsonKey(name: 'meta_ahorro', fromJson: toDoubleNullable) double? get metaAhorro;@JsonKey(name: 'meta_ahorro_moneda') String? get metaAhorroMoneda;@JsonKey(name: 'meta_ahorro_categoria') String? get metaAhorroCategoria;// Ancla del ahorro total: euros que ya existían antes de `ahorroFecha`.
 // Mismo patrón que saldoBase/saldoFecha, pero para la "segunda cuenta".
-@JsonKey(name: 'ahorro_base_eur', fromJson: toDoubleNullable) double? get ahorroBaseEur;@JsonKey(name: 'ahorro_fecha') DateTime? get ahorroFecha;
+@JsonKey(name: 'ahorro_base_eur', fromJson: toDoubleNullable) double? get ahorroBaseEur;@JsonKey(name: 'ahorro_fecha', fromJson: toFechaLocalNullable) DateTime? get ahorroFecha;
 /// Create a copy of Configuracion
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -50,7 +50,7 @@ abstract mixin class $ConfiguracionCopyWith<$Res>  {
   factory $ConfiguracionCopyWith(Configuracion value, $Res Function(Configuracion) _then) = _$ConfiguracionCopyWithImpl;
 @useResult
 $Res call({
- String id,@JsonKey(name: 'limite_mensual_bs', fromJson: toDoubleNullable) double? limiteMensualBs,@JsonKey(name: 'limite_mensual_usd', fromJson: toDoubleNullable) double? limiteMensualUsd,@JsonKey(name: 'alerta_porcentaje') int alertaPorcentaje,@JsonKey(name: 'moneda_principal') String? monedaPrincipal,@JsonKey(name: 'saldo_base', fromJson: toDoubleNullable) double? saldoBase,@JsonKey(name: 'saldo_fecha') DateTime? saldoFecha,@JsonKey(name: 'meta_ahorro', fromJson: toDoubleNullable) double? metaAhorro,@JsonKey(name: 'meta_ahorro_moneda') String? metaAhorroMoneda,@JsonKey(name: 'meta_ahorro_categoria') String? metaAhorroCategoria,@JsonKey(name: 'ahorro_base_eur', fromJson: toDoubleNullable) double? ahorroBaseEur,@JsonKey(name: 'ahorro_fecha') DateTime? ahorroFecha
+ String id,@JsonKey(name: 'limite_mensual_bs', fromJson: toDoubleNullable) double? limiteMensualBs,@JsonKey(name: 'limite_mensual_usd', fromJson: toDoubleNullable) double? limiteMensualUsd,@JsonKey(name: 'alerta_porcentaje') int alertaPorcentaje,@JsonKey(name: 'moneda_principal') String? monedaPrincipal,@JsonKey(name: 'saldo_base', fromJson: toDoubleNullable) double? saldoBase,@JsonKey(name: 'saldo_fecha', fromJson: toFechaLocalNullable) DateTime? saldoFecha,@JsonKey(name: 'meta_ahorro', fromJson: toDoubleNullable) double? metaAhorro,@JsonKey(name: 'meta_ahorro_moneda') String? metaAhorroMoneda,@JsonKey(name: 'meta_ahorro_categoria') String? metaAhorroCategoria,@JsonKey(name: 'ahorro_base_eur', fromJson: toDoubleNullable) double? ahorroBaseEur,@JsonKey(name: 'ahorro_fecha', fromJson: toFechaLocalNullable) DateTime? ahorroFecha
 });
 
 
@@ -166,7 +166,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'limite_mensual_bs', fromJson: toDoubleNullable)  double? limiteMensualBs, @JsonKey(name: 'limite_mensual_usd', fromJson: toDoubleNullable)  double? limiteMensualUsd, @JsonKey(name: 'alerta_porcentaje')  int alertaPorcentaje, @JsonKey(name: 'moneda_principal')  String? monedaPrincipal, @JsonKey(name: 'saldo_base', fromJson: toDoubleNullable)  double? saldoBase, @JsonKey(name: 'saldo_fecha')  DateTime? saldoFecha, @JsonKey(name: 'meta_ahorro', fromJson: toDoubleNullable)  double? metaAhorro, @JsonKey(name: 'meta_ahorro_moneda')  String? metaAhorroMoneda, @JsonKey(name: 'meta_ahorro_categoria')  String? metaAhorroCategoria, @JsonKey(name: 'ahorro_base_eur', fromJson: toDoubleNullable)  double? ahorroBaseEur, @JsonKey(name: 'ahorro_fecha')  DateTime? ahorroFecha)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'limite_mensual_bs', fromJson: toDoubleNullable)  double? limiteMensualBs, @JsonKey(name: 'limite_mensual_usd', fromJson: toDoubleNullable)  double? limiteMensualUsd, @JsonKey(name: 'alerta_porcentaje')  int alertaPorcentaje, @JsonKey(name: 'moneda_principal')  String? monedaPrincipal, @JsonKey(name: 'saldo_base', fromJson: toDoubleNullable)  double? saldoBase, @JsonKey(name: 'saldo_fecha', fromJson: toFechaLocalNullable)  DateTime? saldoFecha, @JsonKey(name: 'meta_ahorro', fromJson: toDoubleNullable)  double? metaAhorro, @JsonKey(name: 'meta_ahorro_moneda')  String? metaAhorroMoneda, @JsonKey(name: 'meta_ahorro_categoria')  String? metaAhorroCategoria, @JsonKey(name: 'ahorro_base_eur', fromJson: toDoubleNullable)  double? ahorroBaseEur, @JsonKey(name: 'ahorro_fecha', fromJson: toFechaLocalNullable)  DateTime? ahorroFecha)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Configuracion() when $default != null:
 return $default(_that.id,_that.limiteMensualBs,_that.limiteMensualUsd,_that.alertaPorcentaje,_that.monedaPrincipal,_that.saldoBase,_that.saldoFecha,_that.metaAhorro,_that.metaAhorroMoneda,_that.metaAhorroCategoria,_that.ahorroBaseEur,_that.ahorroFecha);case _:
@@ -187,7 +187,7 @@ return $default(_that.id,_that.limiteMensualBs,_that.limiteMensualUsd,_that.aler
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'limite_mensual_bs', fromJson: toDoubleNullable)  double? limiteMensualBs, @JsonKey(name: 'limite_mensual_usd', fromJson: toDoubleNullable)  double? limiteMensualUsd, @JsonKey(name: 'alerta_porcentaje')  int alertaPorcentaje, @JsonKey(name: 'moneda_principal')  String? monedaPrincipal, @JsonKey(name: 'saldo_base', fromJson: toDoubleNullable)  double? saldoBase, @JsonKey(name: 'saldo_fecha')  DateTime? saldoFecha, @JsonKey(name: 'meta_ahorro', fromJson: toDoubleNullable)  double? metaAhorro, @JsonKey(name: 'meta_ahorro_moneda')  String? metaAhorroMoneda, @JsonKey(name: 'meta_ahorro_categoria')  String? metaAhorroCategoria, @JsonKey(name: 'ahorro_base_eur', fromJson: toDoubleNullable)  double? ahorroBaseEur, @JsonKey(name: 'ahorro_fecha')  DateTime? ahorroFecha)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'limite_mensual_bs', fromJson: toDoubleNullable)  double? limiteMensualBs, @JsonKey(name: 'limite_mensual_usd', fromJson: toDoubleNullable)  double? limiteMensualUsd, @JsonKey(name: 'alerta_porcentaje')  int alertaPorcentaje, @JsonKey(name: 'moneda_principal')  String? monedaPrincipal, @JsonKey(name: 'saldo_base', fromJson: toDoubleNullable)  double? saldoBase, @JsonKey(name: 'saldo_fecha', fromJson: toFechaLocalNullable)  DateTime? saldoFecha, @JsonKey(name: 'meta_ahorro', fromJson: toDoubleNullable)  double? metaAhorro, @JsonKey(name: 'meta_ahorro_moneda')  String? metaAhorroMoneda, @JsonKey(name: 'meta_ahorro_categoria')  String? metaAhorroCategoria, @JsonKey(name: 'ahorro_base_eur', fromJson: toDoubleNullable)  double? ahorroBaseEur, @JsonKey(name: 'ahorro_fecha', fromJson: toFechaLocalNullable)  DateTime? ahorroFecha)  $default,) {final _that = this;
 switch (_that) {
 case _Configuracion():
 return $default(_that.id,_that.limiteMensualBs,_that.limiteMensualUsd,_that.alertaPorcentaje,_that.monedaPrincipal,_that.saldoBase,_that.saldoFecha,_that.metaAhorro,_that.metaAhorroMoneda,_that.metaAhorroCategoria,_that.ahorroBaseEur,_that.ahorroFecha);case _:
@@ -207,7 +207,7 @@ return $default(_that.id,_that.limiteMensualBs,_that.limiteMensualUsd,_that.aler
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(name: 'limite_mensual_bs', fromJson: toDoubleNullable)  double? limiteMensualBs, @JsonKey(name: 'limite_mensual_usd', fromJson: toDoubleNullable)  double? limiteMensualUsd, @JsonKey(name: 'alerta_porcentaje')  int alertaPorcentaje, @JsonKey(name: 'moneda_principal')  String? monedaPrincipal, @JsonKey(name: 'saldo_base', fromJson: toDoubleNullable)  double? saldoBase, @JsonKey(name: 'saldo_fecha')  DateTime? saldoFecha, @JsonKey(name: 'meta_ahorro', fromJson: toDoubleNullable)  double? metaAhorro, @JsonKey(name: 'meta_ahorro_moneda')  String? metaAhorroMoneda, @JsonKey(name: 'meta_ahorro_categoria')  String? metaAhorroCategoria, @JsonKey(name: 'ahorro_base_eur', fromJson: toDoubleNullable)  double? ahorroBaseEur, @JsonKey(name: 'ahorro_fecha')  DateTime? ahorroFecha)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(name: 'limite_mensual_bs', fromJson: toDoubleNullable)  double? limiteMensualBs, @JsonKey(name: 'limite_mensual_usd', fromJson: toDoubleNullable)  double? limiteMensualUsd, @JsonKey(name: 'alerta_porcentaje')  int alertaPorcentaje, @JsonKey(name: 'moneda_principal')  String? monedaPrincipal, @JsonKey(name: 'saldo_base', fromJson: toDoubleNullable)  double? saldoBase, @JsonKey(name: 'saldo_fecha', fromJson: toFechaLocalNullable)  DateTime? saldoFecha, @JsonKey(name: 'meta_ahorro', fromJson: toDoubleNullable)  double? metaAhorro, @JsonKey(name: 'meta_ahorro_moneda')  String? metaAhorroMoneda, @JsonKey(name: 'meta_ahorro_categoria')  String? metaAhorroCategoria, @JsonKey(name: 'ahorro_base_eur', fromJson: toDoubleNullable)  double? ahorroBaseEur, @JsonKey(name: 'ahorro_fecha', fromJson: toFechaLocalNullable)  DateTime? ahorroFecha)?  $default,) {final _that = this;
 switch (_that) {
 case _Configuracion() when $default != null:
 return $default(_that.id,_that.limiteMensualBs,_that.limiteMensualUsd,_that.alertaPorcentaje,_that.monedaPrincipal,_that.saldoBase,_that.saldoFecha,_that.metaAhorro,_that.metaAhorroMoneda,_that.metaAhorroCategoria,_that.ahorroBaseEur,_that.ahorroFecha);case _:
@@ -222,7 +222,7 @@ return $default(_that.id,_that.limiteMensualBs,_that.limiteMensualUsd,_that.aler
 @JsonSerializable()
 
 class _Configuracion extends Configuracion {
-  const _Configuracion({required this.id, @JsonKey(name: 'limite_mensual_bs', fromJson: toDoubleNullable) this.limiteMensualBs, @JsonKey(name: 'limite_mensual_usd', fromJson: toDoubleNullable) this.limiteMensualUsd, @JsonKey(name: 'alerta_porcentaje') this.alertaPorcentaje = 80, @JsonKey(name: 'moneda_principal') this.monedaPrincipal, @JsonKey(name: 'saldo_base', fromJson: toDoubleNullable) this.saldoBase, @JsonKey(name: 'saldo_fecha') this.saldoFecha, @JsonKey(name: 'meta_ahorro', fromJson: toDoubleNullable) this.metaAhorro, @JsonKey(name: 'meta_ahorro_moneda') this.metaAhorroMoneda, @JsonKey(name: 'meta_ahorro_categoria') this.metaAhorroCategoria, @JsonKey(name: 'ahorro_base_eur', fromJson: toDoubleNullable) this.ahorroBaseEur, @JsonKey(name: 'ahorro_fecha') this.ahorroFecha}): super._();
+  const _Configuracion({required this.id, @JsonKey(name: 'limite_mensual_bs', fromJson: toDoubleNullable) this.limiteMensualBs, @JsonKey(name: 'limite_mensual_usd', fromJson: toDoubleNullable) this.limiteMensualUsd, @JsonKey(name: 'alerta_porcentaje') this.alertaPorcentaje = 80, @JsonKey(name: 'moneda_principal') this.monedaPrincipal, @JsonKey(name: 'saldo_base', fromJson: toDoubleNullable) this.saldoBase, @JsonKey(name: 'saldo_fecha', fromJson: toFechaLocalNullable) this.saldoFecha, @JsonKey(name: 'meta_ahorro', fromJson: toDoubleNullable) this.metaAhorro, @JsonKey(name: 'meta_ahorro_moneda') this.metaAhorroMoneda, @JsonKey(name: 'meta_ahorro_categoria') this.metaAhorroCategoria, @JsonKey(name: 'ahorro_base_eur', fromJson: toDoubleNullable) this.ahorroBaseEur, @JsonKey(name: 'ahorro_fecha', fromJson: toFechaLocalNullable) this.ahorroFecha}): super._();
   factory _Configuracion.fromJson(Map<String, dynamic> json) => _$ConfiguracionFromJson(json);
 
 @override final  String id;
@@ -231,14 +231,14 @@ class _Configuracion extends Configuracion {
 @override@JsonKey(name: 'alerta_porcentaje') final  int alertaPorcentaje;
 @override@JsonKey(name: 'moneda_principal') final  String? monedaPrincipal;
 @override@JsonKey(name: 'saldo_base', fromJson: toDoubleNullable) final  double? saldoBase;
-@override@JsonKey(name: 'saldo_fecha') final  DateTime? saldoFecha;
+@override@JsonKey(name: 'saldo_fecha', fromJson: toFechaLocalNullable) final  DateTime? saldoFecha;
 @override@JsonKey(name: 'meta_ahorro', fromJson: toDoubleNullable) final  double? metaAhorro;
 @override@JsonKey(name: 'meta_ahorro_moneda') final  String? metaAhorroMoneda;
 @override@JsonKey(name: 'meta_ahorro_categoria') final  String? metaAhorroCategoria;
 // Ancla del ahorro total: euros que ya existían antes de `ahorroFecha`.
 // Mismo patrón que saldoBase/saldoFecha, pero para la "segunda cuenta".
 @override@JsonKey(name: 'ahorro_base_eur', fromJson: toDoubleNullable) final  double? ahorroBaseEur;
-@override@JsonKey(name: 'ahorro_fecha') final  DateTime? ahorroFecha;
+@override@JsonKey(name: 'ahorro_fecha', fromJson: toFechaLocalNullable) final  DateTime? ahorroFecha;
 
 /// Create a copy of Configuracion
 /// with the given fields replaced by the non-null parameter values.
@@ -273,7 +273,7 @@ abstract mixin class _$ConfiguracionCopyWith<$Res> implements $ConfiguracionCopy
   factory _$ConfiguracionCopyWith(_Configuracion value, $Res Function(_Configuracion) _then) = __$ConfiguracionCopyWithImpl;
 @override @useResult
 $Res call({
- String id,@JsonKey(name: 'limite_mensual_bs', fromJson: toDoubleNullable) double? limiteMensualBs,@JsonKey(name: 'limite_mensual_usd', fromJson: toDoubleNullable) double? limiteMensualUsd,@JsonKey(name: 'alerta_porcentaje') int alertaPorcentaje,@JsonKey(name: 'moneda_principal') String? monedaPrincipal,@JsonKey(name: 'saldo_base', fromJson: toDoubleNullable) double? saldoBase,@JsonKey(name: 'saldo_fecha') DateTime? saldoFecha,@JsonKey(name: 'meta_ahorro', fromJson: toDoubleNullable) double? metaAhorro,@JsonKey(name: 'meta_ahorro_moneda') String? metaAhorroMoneda,@JsonKey(name: 'meta_ahorro_categoria') String? metaAhorroCategoria,@JsonKey(name: 'ahorro_base_eur', fromJson: toDoubleNullable) double? ahorroBaseEur,@JsonKey(name: 'ahorro_fecha') DateTime? ahorroFecha
+ String id,@JsonKey(name: 'limite_mensual_bs', fromJson: toDoubleNullable) double? limiteMensualBs,@JsonKey(name: 'limite_mensual_usd', fromJson: toDoubleNullable) double? limiteMensualUsd,@JsonKey(name: 'alerta_porcentaje') int alertaPorcentaje,@JsonKey(name: 'moneda_principal') String? monedaPrincipal,@JsonKey(name: 'saldo_base', fromJson: toDoubleNullable) double? saldoBase,@JsonKey(name: 'saldo_fecha', fromJson: toFechaLocalNullable) DateTime? saldoFecha,@JsonKey(name: 'meta_ahorro', fromJson: toDoubleNullable) double? metaAhorro,@JsonKey(name: 'meta_ahorro_moneda') String? metaAhorroMoneda,@JsonKey(name: 'meta_ahorro_categoria') String? metaAhorroCategoria,@JsonKey(name: 'ahorro_base_eur', fromJson: toDoubleNullable) double? ahorroBaseEur,@JsonKey(name: 'ahorro_fecha', fromJson: toFechaLocalNullable) DateTime? ahorroFecha
 });
 
 

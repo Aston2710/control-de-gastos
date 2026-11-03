@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/json/num_parsers.dart';
 import '../../../core/supabase/supabase_providers.dart';
 import '../domain/bolsillo.dart';
 
@@ -98,7 +99,7 @@ class AhorroRepository {
       await _client.from('ahorro_movimientos').insert({
         'bolsillo_id': bolsilloId,
         'monto': monto,
-        'fecha': fecha.toIso8601String(),
+        'fecha': fechaParaSupabase(fecha),
         'nota': (nota == null || nota.trim().isEmpty) ? null : nota.trim(),
       });
     } catch (e) {

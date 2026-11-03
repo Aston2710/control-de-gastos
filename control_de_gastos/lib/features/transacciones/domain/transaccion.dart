@@ -14,7 +14,7 @@ abstract class Transaccion with _$Transaccion {
 
   const factory Transaccion({
     required String id,
-    required DateTime fecha,
+    @JsonKey(fromJson: toFechaLocal) required DateTime fecha,
     required String tipo,
     String? subtipo,
     @JsonKey(name: 'monto_bs', fromJson: toDoubleNonNull)
@@ -40,6 +40,9 @@ abstract class Transaccion with _$Transaccion {
     @Default(<String>[])
     List<String> etiquetas,
     @JsonKey(name: 'mes_corte') String? mesCorte,
+    // Momento en que la fila entró a la base (lo pone Postgres).
+    @JsonKey(name: 'creado_en', fromJson: toFechaLocalNullable)
+    DateTime? creadoEn,
   }) = _Transaccion;
 
   factory Transaccion.fromJson(Map<String, dynamic> json) =>

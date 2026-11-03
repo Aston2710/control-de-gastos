@@ -14,16 +14,12 @@ _Configuracion _$ConfiguracionFromJson(Map<String, dynamic> json) =>
       alertaPorcentaje: (json['alerta_porcentaje'] as num?)?.toInt() ?? 80,
       monedaPrincipal: json['moneda_principal'] as String?,
       saldoBase: toDoubleNullable(json['saldo_base']),
-      saldoFecha: json['saldo_fecha'] == null
-          ? null
-          : DateTime.parse(json['saldo_fecha'] as String),
+      saldoFecha: toFechaLocalNullable(json['saldo_fecha']),
       metaAhorro: toDoubleNullable(json['meta_ahorro']),
       metaAhorroMoneda: json['meta_ahorro_moneda'] as String?,
       metaAhorroCategoria: json['meta_ahorro_categoria'] as String?,
       ahorroBaseEur: toDoubleNullable(json['ahorro_base_eur']),
-      ahorroFecha: json['ahorro_fecha'] == null
-          ? null
-          : DateTime.parse(json['ahorro_fecha'] as String),
+      ahorroFecha: toFechaLocalNullable(json['ahorro_fecha']),
     );
 
 Map<String, dynamic> _$ConfiguracionToJson(_Configuracion instance) =>

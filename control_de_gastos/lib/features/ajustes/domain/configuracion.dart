@@ -19,7 +19,8 @@ abstract class Configuracion with _$Configuracion {
     @JsonKey(name: 'alerta_porcentaje') @Default(80) int alertaPorcentaje,
     @JsonKey(name: 'moneda_principal') String? monedaPrincipal,
     @JsonKey(name: 'saldo_base', fromJson: toDoubleNullable) double? saldoBase,
-    @JsonKey(name: 'saldo_fecha') DateTime? saldoFecha,
+    @JsonKey(name: 'saldo_fecha', fromJson: toFechaLocalNullable)
+    DateTime? saldoFecha,
     @JsonKey(name: 'meta_ahorro', fromJson: toDoubleNullable)
     double? metaAhorro,
     @JsonKey(name: 'meta_ahorro_moneda') String? metaAhorroMoneda,
@@ -28,7 +29,8 @@ abstract class Configuracion with _$Configuracion {
     // Mismo patrón que saldoBase/saldoFecha, pero para la "segunda cuenta".
     @JsonKey(name: 'ahorro_base_eur', fromJson: toDoubleNullable)
     double? ahorroBaseEur,
-    @JsonKey(name: 'ahorro_fecha') DateTime? ahorroFecha,
+    @JsonKey(name: 'ahorro_fecha', fromJson: toFechaLocalNullable)
+    DateTime? ahorroFecha,
   }) = _Configuracion;
 
   factory Configuracion.fromJson(Map<String, dynamic> json) =>

@@ -60,7 +60,7 @@ abstract class MovimientoAhorro with _$MovimientoAhorro {
   const factory MovimientoAhorro({
     required String id,
     @JsonKey(name: 'bolsillo_id') required String bolsilloId,
-    required DateTime fecha,
+    @JsonKey(fromJson: toFechaLocal) required DateTime fecha,
     @JsonKey(fromJson: toDoubleNonNull) required double monto,
     String? nota,
   }) = _MovimientoAhorro;

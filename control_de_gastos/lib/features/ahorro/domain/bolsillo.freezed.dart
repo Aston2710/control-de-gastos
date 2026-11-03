@@ -290,7 +290,7 @@ as bool,
 /// @nodoc
 mixin _$MovimientoAhorro {
 
- String get id;@JsonKey(name: 'bolsillo_id') String get bolsilloId; DateTime get fecha;@JsonKey(fromJson: toDoubleNonNull) double get monto; String? get nota;
+ String get id;@JsonKey(name: 'bolsillo_id') String get bolsilloId;@JsonKey(fromJson: toFechaLocal) DateTime get fecha;@JsonKey(fromJson: toDoubleNonNull) double get monto; String? get nota;
 /// Create a copy of MovimientoAhorro
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -323,7 +323,7 @@ abstract mixin class $MovimientoAhorroCopyWith<$Res>  {
   factory $MovimientoAhorroCopyWith(MovimientoAhorro value, $Res Function(MovimientoAhorro) _then) = _$MovimientoAhorroCopyWithImpl;
 @useResult
 $Res call({
- String id,@JsonKey(name: 'bolsillo_id') String bolsilloId, DateTime fecha,@JsonKey(fromJson: toDoubleNonNull) double monto, String? nota
+ String id,@JsonKey(name: 'bolsillo_id') String bolsilloId,@JsonKey(fromJson: toFechaLocal) DateTime fecha,@JsonKey(fromJson: toDoubleNonNull) double monto, String? nota
 });
 
 
@@ -432,7 +432,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'bolsillo_id')  String bolsilloId,  DateTime fecha, @JsonKey(fromJson: toDoubleNonNull)  double monto,  String? nota)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'bolsillo_id')  String bolsilloId, @JsonKey(fromJson: toFechaLocal)  DateTime fecha, @JsonKey(fromJson: toDoubleNonNull)  double monto,  String? nota)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MovimientoAhorro() when $default != null:
 return $default(_that.id,_that.bolsilloId,_that.fecha,_that.monto,_that.nota);case _:
@@ -453,7 +453,7 @@ return $default(_that.id,_that.bolsilloId,_that.fecha,_that.monto,_that.nota);ca
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'bolsillo_id')  String bolsilloId,  DateTime fecha, @JsonKey(fromJson: toDoubleNonNull)  double monto,  String? nota)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'bolsillo_id')  String bolsilloId, @JsonKey(fromJson: toFechaLocal)  DateTime fecha, @JsonKey(fromJson: toDoubleNonNull)  double monto,  String? nota)  $default,) {final _that = this;
 switch (_that) {
 case _MovimientoAhorro():
 return $default(_that.id,_that.bolsilloId,_that.fecha,_that.monto,_that.nota);case _:
@@ -473,7 +473,7 @@ return $default(_that.id,_that.bolsilloId,_that.fecha,_that.monto,_that.nota);ca
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(name: 'bolsillo_id')  String bolsilloId,  DateTime fecha, @JsonKey(fromJson: toDoubleNonNull)  double monto,  String? nota)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(name: 'bolsillo_id')  String bolsilloId, @JsonKey(fromJson: toFechaLocal)  DateTime fecha, @JsonKey(fromJson: toDoubleNonNull)  double monto,  String? nota)?  $default,) {final _that = this;
 switch (_that) {
 case _MovimientoAhorro() when $default != null:
 return $default(_that.id,_that.bolsilloId,_that.fecha,_that.monto,_that.nota);case _:
@@ -488,12 +488,12 @@ return $default(_that.id,_that.bolsilloId,_that.fecha,_that.monto,_that.nota);ca
 @JsonSerializable()
 
 class _MovimientoAhorro extends MovimientoAhorro {
-  const _MovimientoAhorro({required this.id, @JsonKey(name: 'bolsillo_id') required this.bolsilloId, required this.fecha, @JsonKey(fromJson: toDoubleNonNull) required this.monto, this.nota}): super._();
+  const _MovimientoAhorro({required this.id, @JsonKey(name: 'bolsillo_id') required this.bolsilloId, @JsonKey(fromJson: toFechaLocal) required this.fecha, @JsonKey(fromJson: toDoubleNonNull) required this.monto, this.nota}): super._();
   factory _MovimientoAhorro.fromJson(Map<String, dynamic> json) => _$MovimientoAhorroFromJson(json);
 
 @override final  String id;
 @override@JsonKey(name: 'bolsillo_id') final  String bolsilloId;
-@override final  DateTime fecha;
+@override@JsonKey(fromJson: toFechaLocal) final  DateTime fecha;
 @override@JsonKey(fromJson: toDoubleNonNull) final  double monto;
 @override final  String? nota;
 
@@ -530,7 +530,7 @@ abstract mixin class _$MovimientoAhorroCopyWith<$Res> implements $MovimientoAhor
   factory _$MovimientoAhorroCopyWith(_MovimientoAhorro value, $Res Function(_MovimientoAhorro) _then) = __$MovimientoAhorroCopyWithImpl;
 @override @useResult
 $Res call({
- String id,@JsonKey(name: 'bolsillo_id') String bolsilloId, DateTime fecha,@JsonKey(fromJson: toDoubleNonNull) double monto, String? nota
+ String id,@JsonKey(name: 'bolsillo_id') String bolsilloId,@JsonKey(fromJson: toFechaLocal) DateTime fecha,@JsonKey(fromJson: toDoubleNonNull) double monto, String? nota
 });
 
 

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/json/num_parsers.dart';
 import '../../../core/supabase/supabase_providers.dart';
 import '../domain/configuracion.dart';
 
@@ -83,7 +84,7 @@ class ConfiguracionRepository {
           .from('configuracion')
           .update({
             'ahorro_base_eur': baseEur,
-            'ahorro_fecha': fecha?.toIso8601String(),
+            'ahorro_fecha': fecha == null ? null : fechaParaSupabase(fecha),
           })
           .eq('id', id);
     } catch (e) {
@@ -102,7 +103,7 @@ class ConfiguracionRepository {
           .from('configuracion')
           .update({
             'saldo_base': saldoBase,
-            'saldo_fecha': saldoFecha.toIso8601String(),
+            'saldo_fecha': fechaParaSupabase(saldoFecha),
           })
           .eq('id', id);
     } catch (e) {

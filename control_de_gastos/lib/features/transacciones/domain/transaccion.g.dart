@@ -8,7 +8,7 @@ part of 'transaccion.dart';
 
 _Transaccion _$TransaccionFromJson(Map<String, dynamic> json) => _Transaccion(
   id: json['id'] as String,
-  fecha: DateTime.parse(json['fecha'] as String),
+  fecha: toFechaLocal(json['fecha']),
   tipo: json['tipo'] as String,
   subtipo: json['subtipo'] as String?,
   montoBs: toDoubleNonNull(json['monto_bs']),
@@ -32,6 +32,7 @@ _Transaccion _$TransaccionFromJson(Map<String, dynamic> json) => _Transaccion(
       ? const <String>[]
       : toStringList(json['etiquetas']),
   mesCorte: json['mes_corte'] as String?,
+  creadoEn: toFechaLocalNullable(json['creado_en']),
 );
 
 Map<String, dynamic> _$TransaccionToJson(_Transaccion instance) =>
@@ -59,4 +60,5 @@ Map<String, dynamic> _$TransaccionToJson(_Transaccion instance) =>
       'nota': instance.nota,
       'etiquetas': instance.etiquetas,
       'mes_corte': instance.mesCorte,
+      'creado_en': instance.creadoEn?.toIso8601String(),
     };

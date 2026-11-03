@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/json/num_parsers.dart';
 import '../../../core/supabase/supabase_providers.dart';
 import '../domain/transaccion.dart';
 
@@ -58,7 +59,7 @@ class TransaccionRepository {
     try {
       await _client.from('transacciones').insert({
         'email_id': emailId,
-        'fecha': fecha.toIso8601String(),
+        'fecha': fechaParaSupabase(fecha),
         'tipo': tipo,
         'monto_bs': montoBs,
         'tasa_dolar': tasaDolar,

@@ -26,7 +26,7 @@ _MovimientoAhorro _$MovimientoAhorroFromJson(Map<String, dynamic> json) =>
     _MovimientoAhorro(
       id: json['id'] as String,
       bolsilloId: json['bolsillo_id'] as String,
-      fecha: DateTime.parse(json['fecha'] as String),
+      fecha: toFechaLocal(json['fecha']),
       monto: toDoubleNonNull(json['monto']),
       nota: json['nota'] as String?,
     );

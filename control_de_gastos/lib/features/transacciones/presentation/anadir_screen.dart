@@ -36,14 +36,43 @@ class _AnadirScreenState extends ConsumerState<AnadirScreen> {
   double? get _montoValor =>
       double.tryParse(_monto.text.trim().replaceAll(',', '.'));
 
+  // Elegir el día conserva la hora ya elegida (antes quedaba en 00:00).
   Future<void> _elegirFecha() async {
-    final elegida = await showDatePicker(
+    final dia = await showDatePicker(
       context: context,
       initialDate: _fecha,
       firstDate: DateTime(2024),
       lastDate: DateTime.now(),
+      helpText: 'Fecha del movimiento',
     );
-    if (elegida != null) setState(() => _fecha = elegida);
+    if (dia == null || !mounted) return;
+    setState(() {
+      _fecha = DateTime(
+        dia.year,
+        dia.month,
+        dia.day,
+        _fecha.hour,
+        _fecha.minute,
+      );
+    });
+  }
+
+  Future<void> _elegirHora() async {
+    final hora = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_fecha),
+      helpText: 'Hora del movimiento',
+    );
+    if (hora == null || !mounted) return;
+    setState(() {
+      _fecha = DateTime(
+        _fecha.year,
+        _fecha.month,
+        _fecha.day,
+        hora.hour,
+        hora.minute,
+      );
+    });
   }
 
   Future<void> _guardar() async {
@@ -169,39 +198,28 @@ class _AnadirScreenState extends ConsumerState<AnadirScreen> {
               onSeleccion: (n) => setState(() => _categoria = n),
             ),
             const SizedBox(height: 18),
-            const _Etiqueta('Fecha'),
+            const _Etiqueta('Fecha y hora'),
             const SizedBox(height: 8),
-            GestureDetector(
-              onTap: _elegirFecha,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
+            Row(
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: _Pastilla(
+                    icono: Icons.calendar_today_rounded,
+                    texto: formatearFechaCorta(_fecha),
+                    onTap: _elegirFecha,
+                  ),
                 ),
-                decoration: BoxDecoration(
-                  color: AppColors.tarjeta,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.bordeTarjeta),
+                const SizedBox(width: 10),
+                Expanded(
+                  flex: 2,
+                  child: _Pastilla(
+                    icono: Icons.schedule_rounded,
+                    texto: formatearHora(_fecha),
+                    onTap: _elegirHora,
+                  ),
                 ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.calendar_today_rounded,
-                      size: 16,
-                      color: AppColors.textoSecundario,
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      formatearFechaLarga(_fecha),
-                      style: const TextStyle(
-                        color: AppColors.textoPrimario,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              ],
             ),
             const SizedBox(height: 26),
             SizedBox(
@@ -330,6 +348,52 @@ class _Etiqueta extends StatelessWidget {
         color: AppColors.textoSecundario,
         fontSize: 13,
         fontWeight: FontWeight.w700,
+      ),
+    );
+  }
+}
+
+/// Pastilla tocable con un icono y un valor: la fecha o la hora.
+class _Pastilla extends StatelessWidget {
+  const _Pastilla({
+    required this.icono,
+    required this.texto,
+    required this.onTap,
+  });
+
+  final IconData icono;
+  final String texto;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: AppColors.tarjeta,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.bordeTarjeta),
+        ),
+        child: Row(
+          children: [
+            Icon(icono, size: 16, color: AppColors.textoSecundario),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                texto,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AppColors.textoPrimario,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
