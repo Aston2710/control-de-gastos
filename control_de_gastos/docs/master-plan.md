@@ -1,297 +1,258 @@
 # Master Plan — BankTrack App (Flutter / Android)
 
-> Fecha: 2026-07-19
+> Creado: 2026-07-19 · **Última actualización: 2026-10-30** (estado verificado contra el código,
+> commit `32e2bc5`)
 > Proyecto: `control_de_gastos` (frontend Flutter)
-> Backend: existente, NO se toca (contrato cerrado en `CLAUDE.md`)
-> Documentos relacionados: `docs/mapa-categorias.md` · `design/template_decoded.html` ·
-> `banktrack-backend/.md/plan-fix-enriquecimiento.md`
+> Backend: solo ingesta, hoy en **Supabase Edge Functions** (`procesar-correos` vía `pg_cron` cada
+> 5 min; repo `banktrack-backend`, carpeta `edge/`). No se toca sin preguntar
+> Documentos relacionados: `docs/nuevas-funcionalidades.md` (**prioridades vigentes**) ·
+> `docs/mapa-categorias.md` · `docs/filtros-y-categorias-no-estadisticas.md` ·
+> `docs/persistencia-local.md` · `documentation/BASE-DE-DATOS.md` · `design/template_decoded.html`
 
 ---
 
 ## 1. Contexto y objetivo
 
 App Android (Flutter) para visualizar y enriquecer las transacciones bancarias personales
-(banco BVC, Venezuela) que el backend ya ingesta automáticamente desde correos y guarda en
-Supabase. La app es **solo frontend**: lee vía API REST y edita únicamente los 4 campos
-permitidos (`categoria`, `concepto`, `nota`, `etiquetas`).
+(banco BVC, Venezuela) que el backend ingesta desde correos y guarda en Supabase. La app se
+conecta **directo a Supabase** (sin API intermedia) y además:
 
-Referencia visual: prototipo de Claude Design en `design/` (6 pantallas, tema oscuro).
-Se replica su estética con los tokens ya extraídos (§4).
+- edita los campos del usuario (`categoria`, `concepto`, `nota`, `etiquetas`),
+- registra movimientos manuales,
+- administra el **ahorro** (bolsillos y sus movimientos), que es 100% propio de la app.
 
-### Estado actual
-- **App**: scaffold recién creado — solo existe `lib/main.dart`; ninguna dependencia del stack
-  instalada aún.
-- **Backend/API**: en producción (Railway), 9 endpoints, auth por Bearer API_KEY.
-- **Datos**: ~74 transacciones, 2 meses de historial, todo sin categorizar (ese es el trabajo
-  de esta app).
+Referencia visual: prototipo de Claude Design en `design/` (tema oscuro, tokens en §4).
 
-### Fuera de alcance (decidido)
+### Estado actual (2026-10-30)
+- **Fases 0–7: completas.** Fase 8 (pulido) pendiente.
+- **Extras fuera del plan original, ya implementados:** ingreso manual, dinero disponible,
+  euro, meta de ahorro, filtros avanzados, categorías "no contar", ahorro con bolsillos (§7).
+- **Pendiente:** Fase 8 y el roadmap de §8 (modo sin conexión, etc.).
+
+### Decisiones de alcance que cambiaron
+| Qué | Antes | Ahora |
+|---|---|---|
+| **Añadir movimiento manual** | Fuera de alcance (sin endpoint POST) | ✅ Implementado: INSERT directo en Supabase con `email_id='manual-…'` |
+| **Euro (€)** | Fuera de alcance | ✅ En el selector de moneda (Bs / $ / €), con aviso de que hay movimientos viejos sin euro |
+| **Meta de ahorro** | Fase futura | ✅ Implementada (columnas en `configuracion`) |
+| **Fix de enriquecimiento** | Pregunta abierta | ✅ Aplicado en la limpieza de datos del 2026-07-19 (`pago_inmediato` es `salida`; ver `documentation/PLAN.md`) |
+
+### Sigue fuera de alcance
 | Qué | Por qué |
 |---|---|
-| **Euro (€)** | El backend empezó a guardar `monto_eur` hace poco; el histórico está vacío y no es corregible. El selector de moneda queda en **Bs / $** |
-| **Añadir movimiento manual** | El modelo es solo-ingesta desde correos; no existe endpoint POST. Se elimina la pantalla "Añadir" del diseño (decisión de producto pendiente de revisión futura) |
-| **Límites por categoría, meta de ahorro, presupuesto semana/año** | Requieren campos nuevos en `configuracion` (backend). Fase futura, previa aprobación |
-| **Vista "Año" en barras** | Solo hay 2 meses de historial; se habilita cuando existan datos (`/cierres`) |
-| **Tasas paralelas (Binance etc.)** | La API solo da BCV. El `$` de la app es **dólar BCV** y la UI debe etiquetarlo así |
+| **Límites por categoría, presupuesto semana/año** | No hay campos en `configuracion`; no decidido |
+| **Vista "Año" / selector de período** | Se esperaba más historial (`cierres_mensuales`) |
+| **Tasas paralelas** | Las tasas son BCV (`ve.dolarapi.com`). El ahorro sí maneja USDT, pero en su propia unidad, sin convertir |
 
 ---
 
-## 2. Arquitectura (según `CLAUDE.md`)
+## 2. Arquitectura
 
 - **Patrón**: feature-first — `lib/features/<feature>/` con capas `data / domain / presentation`.
-- **Estado**: Riverpod (`flutter_riverpod`).
-- **Datos**: `supabase_flutter` (SDK oficial) — acceso DIRECTO a Supabase con la publishable key
-  protegida por RLS. No hay API backend (ver `CLAUDE.md` → "Datos").
-- **Modelos**: inmutables con `freezed` + `json_serializable`.
-- **Navegación**: `go_router` (shell con bottom-nav de 4 tabs: Inicio, Movs, Stats, Ajustes).
+- **Estado**: Riverpod 3 (`flutter_riverpod`; `StateProvider` vía `flutter_riverpod/legacy.dart`).
+- **Datos**: `supabase_flutter` con la publishable key protegida por RLS. Sin login.
+- **Modelos**: inmutables con `freezed` + `json_serializable` (parseo tolerante de numéricos en
+  `lib/core/json/num_parsers.dart`).
+- **Navegación**: `go_router` con shell de **5 pestañas**: Inicio, Movimientos, Añadir,
+  Estadísticas, Ajustes.
 - **Gráficas**: `fl_chart` (donut, barras).
-- **Persistencia local**: `shared_preferences` — catálogo de categorías (ver mapa-categorias.md).
-- **Errores**: toda operación distingue sin conexión / error de Supabase (`PostgrestException`) /
-  vacío. Toda pantalla tiene estados: loading, error (con retry), vacío, con datos.
+- **Persistencia local**: `shared_preferences` — catálogo de categorías (`categorias_v1`) y moneda
+  predeterminada (`moneda_app`). **Nada más es local** (ver §8.1).
+- **Tasas**: `TasaService` consulta `ve.dolarapi.com` (BCV, campo `promedio`).
+- **Errores**: sin conexión / error de Supabase / vacío. Toda pantalla tiene loading, error con
+  reintento, vacío y con datos.
 
 ```
 lib/
-├── main.dart                  # init Supabase + ProviderScope
-├── app/                       # MaterialApp, router, tema
-│   ├── router.dart
-│   └── theme/                 # tokens del diseño (§4)
+├── main.dart                  # init Supabase + ProviderScope (siembra la moneda guardada)
+├── app/                       # app, router, main_shell, theme/
 ├── core/
-│   ├── supabase/              # supabase_config (URL + anon key), cliente, excepciones
-│   ├── formato/               # moneda es-VE (Bs. 1.234,56), fechas
-│   └── widgets/               # tarjeta base, pill selector, estados (loading/error/vacío)
+│   ├── supabase/              # config (URL + publishable key), providers, mapeo de errores
+│   ├── tasas/                 # TasaService (BCV)
+│   ├── formato/               # moneda es-VE, fechas
+│   ├── json/                  # parsers numéricos
+│   ├── widgets/               # estados cargando / error / vacío
+│   └── api/                   # ⚠️ código muerto de la etapa dio/Railway (retirar en F8)
 └── features/
-    ├── dashboard/             # balance, presupuesto, barras, donut, recientes
-    ├── transacciones/         # lista con filtros, detalle, edición 4 campos
-    ├── categorias/            # catálogo local (ver mapa-categorias.md)
-    ├── estadisticas/          # total gastado, ranking por categoría
-    └── ajustes/               # moneda, límite mensual, alerta %, gestión categorías
+    ├── dashboard/             # dinero disponible, balance, presupuesto, meta, barras, donut, recientes
+    ├── transacciones/         # movimientos + filtros, detalle, edición, añadir
+    ├── categorias/            # catálogo local + flag "contar en estadísticas"
+    ├── estadisticas/          # total gastado, comparación mes anterior, ranking
+    ├── ajustes/               # moneda, presupuesto, alerta, saldo, ahorro base, meta, categorías
+    └── ahorro/                # ahorro total, bolsillos y libro de movimientos
 ```
 
-### Tablas de Supabase que consume cada feature (vía RLS rol `anon`)
-| Feature | Acceso |
-|---|---|
-| dashboard | `transacciones` (SELECT del mes) · `configuracion` (SELECT). Resumen se calcula en cliente |
-| transacciones | `transacciones` (SELECT del mes; filtro por `subtipo`/`tipo` en cliente) · UPDATE de `categoria`/`concepto`/`nota`/`etiquetas` |
-| estadisticas | `transacciones` (SELECT del mes; agrupar por `categoria` en cliente) |
-| ajustes | `configuracion` (SELECT + UPDATE) |
-| (futuro) año | `cierres_mensuales` (SELECT) |
+### Tablas de Supabase (rol `anon`)
+| Tabla | Acceso | Usada por |
+|---|---|---|
+| `transacciones` | SELECT, UPDATE (campos del usuario), INSERT (solo manuales) | dashboard, transacciones, estadísticas, ahorro |
+| `configuracion` | SELECT, UPDATE | dashboard, ajustes |
+| `ahorro_bolsillos` | SELECT, INSERT, UPDATE, DELETE | ahorro |
+| `ahorro_movimientos` | SELECT, INSERT, UPDATE, DELETE | ahorro |
+| `cierres_mensuales` | SELECT | (sin uso todavía) |
 
-> Esquema real de columnas: se obtiene con las herramientas MCP de Supabase (`list_tables`),
-> ya conocido — no hay que pegar JSON manualmente.
+Columnas añadidas a `configuracion` por la app: `saldo_base`, `saldo_fecha`, `meta_ahorro`,
+`meta_ahorro_moneda`, `meta_ahorro_categoria`, y la base del ahorro total.
+Esquema real: consultarlo con MCP `list_tables`, no asumir.
 
 ---
 
-## 3. Dependencias a instalar (aprobar en Fase 0)
+## 3. Dependencias
 
 ```yaml
 dependencies:
-  flutter_riverpod          # instalado
-  supabase_flutter          # ← acceso directo a Supabase (reemplaza el enfoque dio/API)
-  freezed_annotation        # instalado
-  json_annotation           # instalado
-  go_router                 # instalado
-  fl_chart                  # instalado
-  shared_preferences        # ← se añade en F4 (catálogo de categorías)
-  google_fonts              # instalado (Manrope + Space Grotesk)
+  flutter_riverpod, supabase_flutter, go_router, fl_chart,
+  freezed_annotation, json_annotation, google_fonts, shared_preferences
+  dio                      # ⚠️ sin uso — retirar en F8
+  flutter_secure_storage   # ⚠️ sin uso — retirar en F8 (o reutilizar si se cifra el caché, §8.1)
 dev_dependencies:
-  build_runner              # instalado
-  freezed                   # instalado
-  json_serializable         # instalado
+  build_runner, freezed, json_serializable, flutter_lints
 ```
-Estado (2026-07-19): el stack ya está instalado. Falta **`supabase_flutter`** (se añade al
-iniciar la Fase 1) y `shared_preferences` (F4). `dio` y `flutter_secure_storage` se instalaron
-antes del giro a Supabase directo y quedan **sin uso** (se retiran más adelante).
 
 ---
 
-## 4. Diseño visual (fuente de verdad y especificaciones)
+## 4. Diseño visual
 
-### 4.1 Fuente de verdad del diseño
+### 4.1 Fuente de verdad
+| Archivo | Qué es |
+|---|---|
+| `design/template_decoded.html` | **Fuente principal.** Markup de las pantallas (`data-screen-label`) + lógica del prototipo al final |
+| `design/Control de Gastos (offline).html` | Export original (bundle); solo para re-decodificar |
+| `design/template_raw.json` / `template_preview.txt` | Apoyo; el marco iOS NO se replica |
 
-Todo el diseño sale de los archivos en `design/` — NO de suposiciones ni de Material defaults:
+Regla: antes de construir o rediseñar una pantalla, abrir su bloque en `template_decoded.html`
+y usarlo como especificación. Si contradice buenas prácticas Flutter/Material 3, señalarlo antes.
+La pantalla de Ahorro no está en el prototipo: sigue los mismos tokens.
 
-| Archivo | Qué es | Cómo usarlo |
-|---|---|---|
-| `design/template_decoded.html` | **Fuente principal.** Markup legible de las 6 pantallas + la lógica del prototipo (`<script type="text/x-dc">` al final, con `state`, `CATS`, `SHARES`, `PERIODS`, `RATES`) | Leerlo directamente. Cada pantalla está marcada con `data-screen-label="..."` |
-| `design/Control de Gastos (offline).html` | Export original de Claude Design (bundle empaquetado base64+gzip) | Solo para re-decodificar si el decoded se pierde; no se lee directo |
-| `design/template_raw.json` / `template_preview.txt` | Markup crudo / marco iOS del mockup | Apoyo; el marco iOS es decoración y NO se replica |
-
-Pantallas en `template_decoded.html` (por `data-screen-label`):
-`Dashboard final` · `Movimientos` · `Detalle de transacción` · `Añadir movimiento` (descartada,
-ver §1) · `Estadísticas por categoría` · `Ajustes`.
-
-**Regla:** antes de construir cada pantalla (F3–F7), abrir su bloque en `template_decoded.html`
-y extraer de ahí: estructura, jerarquía, espaciados, tamaños de fuente, radios y colores de ese
-bloque. Los estilos están inline en el markup — son la especificación exacta. La lógica de
-interacción (qué pasa al tocar una barra, cómo se pinta la selección, fórmulas de % de
-presupuesto) está en el script final del mismo archivo. Si algo del prototipo contradice una
-buena práctica Flutter/Material 3, señalarlo y proponer alternativa ANTES de implementar
-(regla de `CLAUDE.md`).
-
-### 4.2 Tokens globales (extraídos del prototipo)
-
+### 4.2 Tokens globales
 - Fondo app `#0e1215` · fondo pantalla `#12171b` · tarjetas `#1b2228`
-- Acento marca (turquesa) `#6ec9d8` · entradas `#7fd6a4` · salidas `#ea9c8d`
+- Acento (turquesa) `#6ec9d8` · entradas `#7fd6a4` · salidas `#ea9c8d`
 - Texto: primario `#e8edf0` · secundario `#8b98a0` · tenue `#5b6770`
-- Bordes tarjeta `rgba(255,255,255,0.06)` · radios 20–26px · pills radio 99
-- Fuente UI: **Manrope** · montos/números: **Space Grotesk**
-- Formato moneda: `Bs. 1.234,56` (punto miles, coma decimal, es-VE). El símbolo `$` siempre
-  acompañado de la aclaración **BCV** (ej. subtítulo "tasa BCV" en el selector o tooltip).
-- El marco iOS del prototipo es decoración — NO replicarlo en Android.
-- Reglas de dominio visuales: `entrada` verde, `salida` salmón/neutro, `rechazado` con
-  advertencia explícita ("no salió el dinero, la comisión de Bs. 2 sí se cobró").
-- `tipo='enriquecimiento'`: tratarlo como `salida` en la UI mientras el fix del backend se
-  aplica (ver `plan-fix-enriquecimiento.md`); no mostrar la palabra "enriquecimiento" al usuario.
+- Bordes `rgba(255,255,255,0.06)` · radios 20–26px · pills radio 99
+- Fuente UI **Manrope** · números **Space Grotesk**
+- Moneda `Bs. 1.234,56` (es-VE). `$` y `€` siempre etiquetados como **BCV**.
+- `rechazado`: advertencia explícita ("no salió el dinero, la comisión de Bs. 2 sí se cobró").
 
 ---
 
-## 5. Uso de skills durante el desarrollo
+## 5. Uso de skills
 
-| Skill | Cuándo invocarla | Fases |
+| Skill | Cuándo |
+|---|---|
+| `dataviz` | Antes de cualquier gráfica nueva |
+| `frontend-design` | Al crear o rediseñar pantallas/componentes |
+| `run` | Al cerrar cada fase: probar en el dispositivo `ce5t9pu8uktst4be` |
+| `/code-review` | Antes de cerrar fases grandes; global en F8 |
+
+---
+
+## 6. Fases del plan original
+
+> Regla: al cerrar cada fase → `flutter analyze` + `flutter test` + prueba en dispositivo +
+> **confirmación del usuario antes de seguir**. Commit en español por fase.
+
+| Fase | Entregable | Estado |
 |---|---|---|
-| **`dataviz`** | ANTES de escribir cualquier gráfica (donut de categorías, barras por período, barra de presupuesto, ranking). Da la guía de color/forma/accesibilidad para `fl_chart` | F4, F6 |
-| **`frontend-design`** | Al construir el tema y los componentes base, para que la traducción prototipo→Flutter mantenga intención visual y no quede genérica Material | F1, F4–F7 |
-| **`run`** | Al final de cada fase para lanzar la app en el dispositivo (`ce5t9pu8uktst4be`) y verificar el cambio real, no solo tests | Todas |
-| **`/code-review`** (skill `review`/code-review) | Antes de cerrar fases grandes (F4, F5) | F4, F5 |
+| **F0** Fundaciones | Tema, router, widgets de estado | ✅ |
+| **F1** Supabase | `supabase_flutter` inicializado, mapeo de errores, sin login | ✅ |
+| **F2** Datos | Modelos `Transaccion` / `Configuracion`, repositorios | ✅ |
+| **F3** Movimientos + Detalle | Historial completo agrupado por mes, detalle con comisión y regla de `rechazado` | ✅ |
+| **F4** Categorías + edición | Catálogo local (CRUD + reordenar), selector, edición de los 4 campos; renombrar/eliminar reasignan en todo el historial | ✅ |
+| **F5** Dashboard | Selector de mes y moneda, balance, presupuesto con alerta, barras por semana, donut, recientes | ✅ (sin selector de período, ver §8.4) |
+| **F6** Estadísticas | Total gastado, comparación % vs mes anterior, ranking por categoría | ✅ |
+| **F7** Ajustes | Moneda predeterminada, límites Bs/$, umbral de alerta, gestión de categorías | ✅ |
+| **F8** Pulido y cierre | Ver abajo | ⏳ **Pendiente** |
 
-Regla: la skill se invoca en la sesión de implementación correspondiente, antes de escribir el
-código que cubre.
-
----
-
-## 6. Fases de implementación
-
-> Regla de trabajo: al cerrar cada fase → `flutter analyze` (cero warnings nuevos) +
-> `flutter test` + prueba manual en dispositivo + **confirmación del usuario antes de seguir**.
-> Commit en español por fase (ej. `feat: dashboard con resumen mensual`).
-> En toda fase con UI (F3–F7): abrir primero el bloque de la pantalla en
-> `design/template_decoded.html` (§4.1) y usarlo como especificación — no diseñar de memoria.
-
-### Fase 0 — Fundaciones del proyecto
-**Entregable:** proyecto compilando con el stack completo.
-- Aprobar e instalar dependencias (§3).
-- Estructura de carpetas (§2), `analysis_options` estricto.
-- Tema oscuro con los tokens (§4) + fuentes Manrope/Space Grotesk.
-- `go_router` con shell de 4 tabs vacíos (Inicio, Movs, Stats, Ajustes).
-- Cliente base + excepciones tipadas (SinConexion, NoAutorizado, ServidorCaido, RespuestaVacia).
-- Widgets de estado reutilizables: loading, error+retry, vacío.
-**Verificar:** app corre en el Xiaomi con los 4 tabs y el tema aplicado.
-**Estado:** ✅ COMPLETA (analyze + test en verde; falta prueba en dispositivo).
-
-### Fase 1 — Conexión a Supabase (sin login)
-**Entregable:** app inicializada contra Supabase, lista para leer/editar datos.
-- `flutter pub add supabase_flutter`.
-- `lib/core/supabase/supabase_config.dart` con URL + publishable key (segura de incluir).
-- `Supabase.initialize(...)` en `main()` antes de `runApp`.
-- Provider del cliente Supabase; helper que mapea `PostgrestException`/sin conexión a los
-  errores tipados ya existentes.
-- **Sin pantalla de login** (app personal; RLS del rol `anon` acota el acceso).
-**Verificar:** una consulta de prueba a `transacciones` del mes actual devuelve datos reales
-(smoke test en dispositivo/log).
-
-### Fase 2 — Modelos y capa de datos
-**Entregable:** repositorios de transacciones y configuración con modelos `freezed`.
-- Esquema real ya conocido vía MCP `list_tables` (no hay que pegar JSON).
-- Modelos: `Transaccion`, `Configuracion` (y `Resumen`/`Estadistica` calculados en cliente).
-- Repos sobre el cliente Supabase con manejo de errores tipados; tests con mocks (solo en tests).
-**Verificar:** `flutter test` verde; smoke test leyendo el mes actual desde Supabase.
-
-### Fase 3 — Movimientos + Detalle (lectura)
-**Entregable:** pantallas Movimientos y Detalle del diseño, con datos reales.
-- Lista del mes: chip inicial + concepto (o fallback legible por subtipo), fecha relativa,
-  monto Bs/$ con color por tipo. Filtros pill: Todo / Gastos / Entradas.
-- Selector de mes (mes actual por defecto, navegar a meses previos).
-- Detalle: monto grande, tipo, fecha, método (derivado de `subtipo` + `tarjeta_ultimos` /
-  `banco_destino`), referencia, comisión (con la regla de `rechazado` bien explícita).
-- Estados loading/error/vacío en ambas pantallas.
-**Verificar:** los 74 movimientos reales se ven y filtran correctamente en el dispositivo.
-
-### Fase 4 — Categorías + edición (el corazón del producto)
-**Entregable:** todo `docs/mapa-categorias.md` (fases 1–5 de ese documento).
-- Catálogo local (semilla de 6 + "Sin categoría"), gestión CRUD en Ajustes.
-- Selector de categoría en Detalle → UPDATE de `categoria` en `transacciones` (Supabase).
-- Edición de `concepto`, `nota` y `etiquetas` en el mismo formulario de edición.
-- Skills: `frontend-design` para el selector/chips; `/code-review` al cerrar.
-- **Resolver antes las 4 decisiones abiertas de mapa-categorias.md §8** (renombrar/migrar,
-  eliminar/reasignar, color+inicial vs ícono, alcance del selector).
-**Verificar:** categorizar un pago real y confirmar que persiste tras recargar; renombrar y
-eliminar categorías según las reglas decididas.
-
-### Fase 5 — Dashboard
-**Entregable:** pantalla Inicio del diseño con datos reales.
-- Header: mes + saludo. Selector de moneda **Bs / $** (pills; "$ = BCV" visible).
-- Tarjeta balance: balance del mes, entradas y salidas (calculado en cliente desde `transacciones`).
-- Presupuesto mensual: barra de progreso + % utilizado + alerta al superar
-  `alerta_porcentaje` (de la tabla `configuracion`).
-- Selector período **Semana / Mes** (Año oculto hasta tener historial).
-- Barras de gasto por día (semana) / por semana (mes), tocables con detalle de barra
-  seleccionada — skill `dataviz` antes de construirlas.
-- Donut por categoría + lista de categorías (usa catálogo de F4; agrupación cliente).
-- Recientes (últimos 3) + "Ver todo" → tab Movimientos.
-**Verificar:** números cuadran contra la BD (spot-check con 2-3 movimientos conocidos).
-
-### Fase 6 — Estadísticas
-**Entregable:** pantalla Estadísticas del diseño.
-- Total gastado del período + comparación (si `cierres_mensuales` da datos, si no ocultar tendencia).
-- Ranking por categoría con barras de proporción (skill `dataviz`).
-- Selector de moneda y período coherente con el Dashboard (estado compartido via Riverpod).
-**Verificar:** el ranking coincide con el donut del Dashboard.
-
-### Fase 7 — Ajustes
-**Entregable:** pantalla Ajustes del diseño (recortada a lo que los datos soportan).
-- Moneda predeterminada (Bs/$) — persistida localmente.
-- Límite mensual (Bs y USD) y umbral de alerta % → UPDATE de `configuracion` (Supabase).
-- Gestión de categorías (entrada a la pantalla de F4).
-- Lo no soportado (presupuesto semana/año, meta ahorro, límites por categoría) NO se muestra.
-**Verificar:** cambiar límite y verlo reflejado en la barra de presupuesto del Dashboard.
-
-### Fase 8 — Pulido y cierre
-**Entregable:** app estable lista para uso diario.
-- Pull-to-refresh en listas; caché en memoria por mes (evitar llamadas repetidas al cambiar tab).
-- Revisión de accesibilidad básica (contraste ya favorable por el tema, tamaños táctiles).
-- Manejo fino de errores: mensajes en español es-VE, distinción de los 4 tipos en toda pantalla.
+### Fase 8 — Pulido y cierre (pendiente)
+- Pull-to-refresh en **Estadísticas** (ya existe en Inicio, Movimientos y Ahorro).
+- Caché en memoria por mes (evitar consultas repetidas al cambiar de pestaña).
+- Accesibilidad básica: contraste, tamaños táctiles.
+- Mensajes de error finos en español en toda pantalla.
+- Retirar `dio`, `flutter_secure_storage` (si no se usa para §8.1) y `lib/core/api/`.
+- **Nombre e icono de la app** — hoy `android:label="control_de_gastos"` e icono por defecto.
+  Pregunta abierta al usuario.
 - `/code-review` global + `flutter test` completo.
-- Icono y nombre de app ("BankTrack" o el que defina el usuario — preguntar).
 
 ---
 
-## 7. Dependencias entre fases y con el backend
+## 7. Extras implementados (fuera del plan original)
 
-```
-F0 → F1 → F2 → F3 → F4 → F5 → F6 → F7 → F8
-                     ↑
-     (F4 necesita las 4 decisiones de mapa-categorias.md §8)
-```
+| Extra | Resumen | Detalle |
+|---|---|---|
+| **Ingreso manual** | Pestaña "Añadir": entrada/gasto en Bs; calcula USD y EUR con tasas BCV del día; INSERT con `email_id='manual-…'`, `etiquetas=['manual']` | — |
+| **Dinero disponible** | `saldo_base` + movimientos posteriores a `saldo_fecha` − comisiones (incluidos rechazados). Editable desde la app | `filtros-y-categorias-no-estadisticas.md` §2.2, §5 |
+| **Euro** | Tercera moneda del selector; aviso de movimientos sin euro | — |
+| **Meta de ahorro** | Monto + moneda + categoría que cuenta; tarjeta con progreso en Inicio | — |
+| **Filtros de Movimientos** | Tipo, solo tarjeta, categoría, rango de fechas, ocultar "no cuenta" | `filtros-y-categorias-no-estadisticas.md` |
+| **Categorías "no contar"** | Flag por categoría que la saca de saldo, balance, donut, estadísticas y recientes | `filtros-y-categorias-no-estadisticas.md` |
+| **Refresco del saldo** | El pull-to-refresh de Inicio también recarga el historial completo | ídem §8 (A) |
+| **Ahorro total** | Patrimonio acumulado (en € BCV), intercambio de cuenta Banco / Ahorro en Inicio | commits `f2aedf0`, `614a28f` |
+| **Bolsillos de ahorro** | Pantalla Ahorro: bolsillos (efectivo, Binance…) en su propia moneda, libro de aportes/retiros con fecha y hora. El saldo de cada bolsillo es la suma de sus movimientos | commits `6d089ef`, `32e2bc5` · `CLAUDE.md` |
 
-- **Fix de enriquecimiento (backend)**: independiente de la app, pero conviene aplicarlo antes
-  de F5 para que los totales del dashboard no excluyan pagos inmediatos huérfanos
-  (ver `banktrack-backend/.md/plan-fix-enriquecimiento.md`). Mientras tanto la UI trata
-  `enriquecimiento` como salida (§4).
-- **Datos/arquitectura**: RESUELTO — acceso directo a Supabase con la publishable key + RLS
-  (ver `CLAUDE.md` → "Datos"). No depende del despliegue del backend.
+---
 
-## 8. Riesgos y mitigaciones
+## 8. Roadmap pendiente
+
+> **El orden de trabajo vigente está en `docs/nuevas-funcionalidades.md` §3** (P0 críticos →
+> P1 → P2 → P3). Incluye las ideas nuevas (afiliados, bandeja "Por revisar", notificaciones,
+> Binance). El pago móvil siempre llega anonimizado (2 dígitos); el número completo solo llega si
+> se solicita al banco. Abajo, el detalle de los pendientes previos.
+
+### 8.1 Modo sin conexión — analizado, no implementado
+Ver `docs/persistencia-local.md`. Hoy, sin internet, la app muestra error y nada más.
+- **C1 — Caché de lectura** (recomendada primero): snapshot local de transacciones,
+  configuración y tasas; arranque instantáneo; aviso "Sin conexión · datos del …"; edición
+  deshabilitada sin conexión; corregir los textos "tasa de hoy".
+- **C2 — Bloqueo con huella** (opcional, requiere `local_auth`).
+- **C3 — Cola de escritura** (opcional, más adelante).
+- Verificar antes en modo avión que `Supabase.initialize` no bloquea el arranque.
+- Hay 4 decisiones abiertas en `persistencia-local.md` §10.
+
+### 8.2 Seguridad rápida
+- `android:allowBackup="false"` en el manifiesto (una línea; hoy Android respalda los datos a la
+  nube de Google por defecto).
+
+### 8.3 Saldo que se actualiza solo
+Opción (B) de `filtros-y-categorias-no-estadisticas.md` §8: recargar al volver a la app
+(lifecycle) o suscripción Supabase Realtime. Como la ingesta ya corre cada 5 min, Realtime gana
+sentido (P2-c en `nuevas-funcionalidades.md`).
+
+### 8.4 Del diseño, aplazado
+- Selector de período Semana / Mes / Año en el Dashboard.
+- Límites de presupuesto por categoría y presupuesto semanal/anual.
+- Íconos por categoría (hoy color + inicial).
+- Uso de `cierres_mensuales` (histórico anual).
+
+### 8.5 Base de datos (propuestas, no implementadas)
+Ver `documentation/BASE-DE-DATOS.md`: tabla `categorias` con FK (hoy el catálogo es local y la
+relación es por nombre), y opcionalmente `contactos` y `bancos`.
+
+### 8.6 Referencias sin documentar
+`persistencia-local.md` menciona un roadmap "**A2 histórico**" y "**B arrastre del saldo**" que
+no está escrito en ningún documento. Pendiente de que el usuario confirme qué eran.
+
+---
+
+## 9. Riesgos y mitigaciones
 
 | Riesgo | Mitigación |
 |---|---|
-| Publishable key visible en el APK | Aceptable para app personal; RLS acota a SELECT/UPDATE. Si se publica → Supabase Auth |
-| RLS bloquea una operación no prevista | Verificar políticas del rol `anon` con MCP antes de cada operación nueva |
-| Donut vacío al inicio (todo "Sin categoría") | Estado vacío con CTA "categoriza tus pagos" en vez de gráfica gris |
-| Poco historial (2 meses) | Ocultar "Año" y tendencias sin datos, no simular |
-| Datos sucios (`beneficiario="Transferencia"`, bancos truncados) | Fallbacks legibles en UI; el fix real es del parser (backend, plan aparte) |
+| Publishable key visible en el APK (cualquiera puede leer la base) | Aceptable en app personal. Si se publica → Supabase Auth con RLS por `auth.uid()` |
+| RLS bloquea una operación nueva | Verificar políticas del rol `anon` con MCP antes de cada operación nueva |
+| Categorías locales vs nombres en Supabase | Relación por nombre; renombrar/eliminar reasigna en todo el historial. Riesgo si se usa otro dispositivo (→ §8.5) |
+| Movimientos viejos sin euro | Aviso visible en la UI cuando la moneda es € |
+| Sin conexión no se ve nada | §8.1 |
 
-## 9. Definición de "terminado" (v1)
-
-- Las 5 pantallas construidas (Inicio, Movimientos, Detalle, Estadísticas, Ajustes) fieles al
-  prototipo, en español es-VE, doble moneda Bs/$ (BCV).
-- Puedo: ver mis movimientos reales del mes, abrir cualquiera, ponerle categoría/concepto/nota/
-  etiquetas de mi catálogo propio, ver el donut y ranking reflejarlo, controlar mi presupuesto
-  mensual con alerta, y todo sobrevive reinicios de app.
-- `flutter analyze` limpio, `flutter test` verde, probado en el Xiaomi (Android 15).
+---
 
 ## 10. Preguntas abiertas para el usuario
 
-1. ✅ RESUELTO — Arquitectura: acceso directo a Supabase, sin login (RLS + publishable key).
-2. Las **4 decisiones** de categorías (`mapa-categorias.md` §8) — se necesitan para F4.
-3. Nombre e icono definitivos de la app (para F8).
-4. ¿Aplicamos el **fix de enriquecimiento** en el backend antes de F5? (plan ya escrito).
+1. ✅ Arquitectura: Supabase directo, sin login.
+2. ✅ Decisiones de categorías (catálogo vacío inicial, color + inicial, reasignar al eliminar,
+   migrar al renombrar en todo el historial).
+3. ✅ Fix de enriquecimiento: aplicado.
+4. ⏳ Nombre e icono definitivos de la app (F8).
+5. ⏳ Modo sin conexión: decisiones de `persistencia-local.md` §10.
+6. ⏳ Saldo automático: lifecycle o Realtime (§8.3).
+7. ⏳ Qué eran "A2 histórico" y "B arrastre del saldo" (§8.6).
+8. ⏳ Decisiones de `nuevas-funcionalidades.md` §4 (backend, afiliados, Firebase, Binance).
