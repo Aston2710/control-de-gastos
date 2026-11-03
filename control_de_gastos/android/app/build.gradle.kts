@@ -42,3 +42,11 @@ android {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // Tareas en segundo plano para el aviso de pagos nuevos (sin servicios externos).
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
+    // Solo para tests de las reglas del worker; no va en el APK.
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
+}

@@ -237,6 +237,7 @@ class _Contenido extends ConsumerWidget {
           const _NotaMoneda(
             'Montos en euro BCV · algunos movimientos aún no tienen euro',
           ),
+        const _AvisoPorRevisar(),
         _TarjetaDinero(moneda: moneda),
         const SizedBox(height: 14),
         _TarjetaBalance(resumen: resumen, moneda: moneda),
@@ -269,6 +270,77 @@ class _Contenido extends ConsumerWidget {
         const SizedBox(height: 18),
         _Recientes(recientes: recientes),
       ],
+    );
+  }
+}
+
+/// Aviso de movimientos nuevos sin clasificar. Solo aparece si hay alguno.
+class _AvisoPorRevisar extends ConsumerWidget {
+  const _AvisoPorRevisar();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final pendientes = ref.watch(porRevisarProvider).value ?? <Transaccion>[];
+    if (pendientes.isEmpty) return const SizedBox.shrink();
+    final n = pendientes.length;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Material(
+        color: AppColors.advertencia.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(AppDimens.radioTarjetaSm),
+        child: InkWell(
+          onTap: () => context.push('/inicio/revisar'),
+          borderRadius: BorderRadius.circular(AppDimens.radioTarjetaSm),
+          child: Ink(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppDimens.radioTarjetaSm),
+              border: Border.all(
+                color: AppColors.advertencia.withValues(alpha: 0.35),
+              ),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.inbox_rounded,
+                  color: AppColors.advertencia,
+                  size: 22,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        n == 1
+                            ? '1 movimiento por revisar'
+                            : '$n movimientos por revisar',
+                        style: const TextStyle(
+                          color: AppColors.textoPrimario,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'El último: ${formatearFechaRelativa(pendientes.first.fecha)}',
+                        style: const TextStyle(
+                          color: AppColors.textoSecundario,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppColors.textoSecundario,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

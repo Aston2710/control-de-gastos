@@ -1,4 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Avisos de pagos nuevos por clasificar (Android 13+ pide permiso). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Para pedir que HyperOS no duerma el worker de avisos. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Reprogramar la alarma de avisos tras reiniciar el teléfono. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <application
         android:label="control_de_gastos"
         android:name="${applicationName}"
@@ -25,6 +32,15 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Alarma de avisos de pagos: cada ~15 min, tras reiniciar y tras actualizar la app. -->
+        <receiver
+            android:name=".notificaciones.AlarmaAvisos"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

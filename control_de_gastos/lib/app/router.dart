@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/ahorro/presentation/ahorro_screen.dart';
@@ -10,6 +11,7 @@ import '../features/transacciones/presentation/anadir_screen.dart';
 import '../features/transacciones/presentation/detalle_screen.dart';
 import '../features/transacciones/presentation/editar_transaccion_screen.dart';
 import '../features/transacciones/presentation/movimientos_screen.dart';
+import '../features/transacciones/presentation/por_revisar_screen.dart';
 import 'widgets/main_shell.dart';
 
 /// Router de la app. En la Fase 1 se añade el `redirect` según el estado de
@@ -30,6 +32,17 @@ final GoRouter appRouter = GoRouter(
                 GoRoute(
                   path: 'ahorro',
                   builder: (context, state) => const AhorroScreen(),
+                ),
+                GoRoute(
+                  path: 'revisar',
+                  builder: (context, state) {
+                    final abrir = state.uri.queryParameters['abrir'];
+                    // La key fuerza un estado nuevo si llega otra notificación.
+                    return PorRevisarScreen(
+                      key: ValueKey(abrir),
+                      abrirId: abrir,
+                    );
+                  },
                 ),
               ],
             ),
