@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart' show DateTimeRange;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../../ajustes/data/configuracion_repository.dart';
+import '../../ajustes/domain/configuracion.dart';
 
 import '../data/transaccion_repository.dart';
 import '../domain/revision.dart';
@@ -95,19 +96,18 @@ final filtrosMovimientosProvider = StateProvider<FiltrosMovimientos>(
 
 // ── Bandeja "Por revisar" ─────────────────────────────────────────────────
 
-// Clave local (milisegundos). En Android queda como `flutter.revision_desde`
-// en FlutterSharedPreferences; el worker nativo de notificaciones la lee de ahí.
-const _kRevisionDesde = 'revision_desde';
-
 /// Fecha de corte de la bandeja: solo entran movimientos que llegaron desde
-/// entonces. Se fija la primera vez que se abre la app con esta función, así
-/// el historial viejo sin clasificar no aparece. Se siembra en `main`.
-Future<DateTime> revisionDesdeGuardada() async {
-  final p = await SharedPreferences.getInstance();
-  final ms = p.getInt(_kRevisionDesde);
-  if (ms != null) return DateTime.fromMillisecondsSinceEpoch(ms);
+/// entonces. Vive en Supabase (`configuracion.revision_desde`); si aún no
+/// existe se fija ahora, así el historial viejo sin clasificar no aparece.
+/// Se siembra en `main`.
+Future<DateTime> revisionDesdeGuardada(
+  Configuracion? cfg,
+  ConfiguracionRepository repo,
+) async {
+  final guardada = cfg?.revisionDesde;
+  if (guardada != null) return guardada;
   final ahora = DateTime.now();
-  await p.setInt(_kRevisionDesde, ahora.millisecondsSinceEpoch);
+  if (cfg != null) await repo.actualizarRevisionDesde(cfg.id, ahora);
   return ahora;
 }
 

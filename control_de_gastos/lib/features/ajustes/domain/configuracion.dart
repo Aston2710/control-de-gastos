@@ -31,6 +31,9 @@ abstract class Configuracion with _$Configuracion {
     double? ahorroBaseEur,
     @JsonKey(name: 'ahorro_fecha', fromJson: toFechaLocalNullable)
     DateTime? ahorroFecha,
+    // Corte de la bandeja "Por revisar": solo entran movimientos desde aquí.
+    @JsonKey(name: 'revision_desde', fromJson: toFechaLocalNullable)
+    DateTime? revisionDesde,
   }) = _Configuracion;
 
   factory Configuracion.fromJson(Map<String, dynamic> json) =>

@@ -20,6 +20,7 @@ _Configuracion _$ConfiguracionFromJson(Map<String, dynamic> json) =>
       metaAhorroCategoria: json['meta_ahorro_categoria'] as String?,
       ahorroBaseEur: toDoubleNullable(json['ahorro_base_eur']),
       ahorroFecha: toFechaLocalNullable(json['ahorro_fecha']),
+      revisionDesde: toFechaLocalNullable(json['revision_desde']),
     );
 
 Map<String, dynamic> _$ConfiguracionToJson(_Configuracion instance) =>
@@ -36,4 +37,5 @@ Map<String, dynamic> _$ConfiguracionToJson(_Configuracion instance) =>
       'meta_ahorro_categoria': instance.metaAhorroCategoria,
       'ahorro_base_eur': instance.ahorroBaseEur,
       'ahorro_fecha': instance.ahorroFecha?.toIso8601String(),
+      'revision_desde': instance.revisionDesde?.toIso8601String(),
     };

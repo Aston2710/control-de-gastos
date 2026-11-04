@@ -3,9 +3,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'categoria.freezed.dart';
 part 'categoria.g.dart';
 
-/// Categoría definida por el usuario. Vive SOLO en el dispositivo
-/// (`shared_preferences`); en Supabase solo se guarda su `nombre` dentro del
-/// campo `categoria` de cada transacción.
+/// Categoría definida por el usuario (tabla `categorias` en Supabase). Cada
+/// transacción la referencia por `nombre` en su campo `categoria`.
 @freezed
 abstract class Categoria with _$Categoria {
   const factory Categoria({

@@ -92,6 +92,18 @@ class ConfiguracionRepository {
     }
   }
 
+  /// Fija el corte de la bandeja "Por revisar".
+  Future<void> actualizarRevisionDesde(String id, DateTime fecha) async {
+    try {
+      await _client
+          .from('configuracion')
+          .update({'revision_desde': fechaParaSupabase(fecha)})
+          .eq('id', id);
+    } catch (e) {
+      throw mapearErrorSupabase(e);
+    }
+  }
+
   /// Fija el saldo base y la fecha de referencia ("tengo X a partir de ahora").
   Future<void> actualizarSaldo(
     String id,

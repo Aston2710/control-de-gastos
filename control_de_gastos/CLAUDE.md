@@ -13,11 +13,25 @@ modifiques, sugieras modificar, ni asumas cambios en el backend sin preguntar pr
   (preferir español para entidades de dominio: `Transaccion`, `Resumen`, `Cierre`).
 - Comunícate conmigo en español.
 
+## ⛔ Reglas que no se rompen (incidente 2026-11-02)
+- **PROHIBIDO `flutter install`.** Desinstala la app antes de instalar y borra todos sus
+  datos del teléfono. Así se perdió el catálogo de categorías el 2026-11-02
+  (ver `docs/incidente-2026-11-02-categorias.md`). Para instalar:
+  `flutter build apk --release` y luego
+  `adb -s ce5t9pu8uktst4be install -r build/app/outputs/flutter-apk/app-release.apk`.
+  Tampoco `adb uninstall` ni nada que desinstale o borre datos de la app.
+- **Ningún dato del usuario se guarda solo en el teléfono.** Todo lo que el usuario crea o
+  configura vive en Supabase (`categorias`, `configuracion`, ahorro…). Nada de
+  `shared_preferences` ni archivos locales para datos o preferencias. Lo único local
+  permitido es estado técnico desechable (p. ej. la caché del worker de avisos), que se
+  puede regenerar sin pérdida.
+
 ## Entorno de desarrollo
 - OS: Windows 11 Pro 64-bit, editor VS Code
 - Flutter 3.41.4 stable en `C:\Users\redon\flutter\3.41.4`
 - Dispositivo de pruebas: Xiaomi/Redmi, Android 15 (API 35), ID `ce5t9pu8uktst4be`
-- Comandos de verificación: `flutter analyze`, `flutter test`, `flutter run -d ce5t9pu8uktst4be`
+- Comandos de verificación: `flutter analyze`, `flutter test`. Para instalar, ver las reglas
+  de arriba (nunca `flutter install`).
 
 ## Datos: acceso directo a Supabase (NO hay API backend)
 La app usa el SDK `supabase_flutter` para leer/editar Supabase directamente, con la
@@ -39,6 +53,7 @@ siempre disponible y ya tiene políticas RLS listas para el rol `anon`.
 | Tabla | Operaciones permitidas |
 |---|---|
 | `transacciones` | SELECT, UPDATE, INSERT (solo movimientos manuales) |
+| `categorias` | SELECT, INSERT, UPDATE, DELETE (catálogo del usuario) |
 | `configuracion` | SELECT, UPDATE |
 | `cierres_mensuales` | SELECT |
 | `ahorro_bolsillos` | SELECT, INSERT, UPDATE, DELETE |
@@ -93,7 +108,8 @@ Reglas de dominio:
 - Modelos inmutables con `freezed` + `json_serializable`.
 - Navegación: `go_router`.
 - Gráficas: `fl_chart`.
-- Persistencia local: `shared_preferences` (catálogo de categorías y preferencias de UI).
+- Persistencia: **solo Supabase**. El catálogo de categorías está en la tabla `categorias`;
+  la moneda (`moneda_principal`) y el corte de la bandeja (`revision_desde`) en `configuracion`.
 - Manejo de errores: toda operación de datos debe distinguir mínimo: sin conexión /
   error de Supabase (`PostgrestException`) / respuesta vacía. Cada pantalla tiene estados:
   loading, error (con retry), vacío, y con datos.

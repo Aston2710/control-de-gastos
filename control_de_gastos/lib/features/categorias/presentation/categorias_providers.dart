@@ -1,30 +1,27 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../data/categoria_local_datasource.dart';
+import '../data/categoria_repository.dart';
 import '../domain/categoria.dart';
 
-/// Estado del catálogo de categorías (persistido localmente).
+/// Estado del catálogo de categorías (tabla `categorias` en Supabase).
 class CategoriasNotifier extends AsyncNotifier<List<Categoria>> {
-  CategoriaLocalDatasource get _ds =>
-      ref.read(categoriaLocalDatasourceProvider);
+  CategoriaRepository get _repo => ref.read(categoriaRepositoryProvider);
 
   @override
-  Future<List<Categoria>> build() => _ds.cargar();
+  Future<List<Categoria>> build() => _repo.obtener();
 
   Future<void> crear(
     String nombre,
     int colorHex, {
     bool contarEnEstadisticas = true,
   }) async {
-    final actual = state.value ?? <Categoria>[];
-    final nueva = Categoria(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
+    await _repo.crear(
       nombre: nombre.trim(),
       colorHex: colorHex,
-      orden: actual.length,
+      orden: (state.value ?? const <Categoria>[]).length,
       contarEnEstadisticas: contarEnEstadisticas,
     );
-    await _persistir([...actual, nueva]);
+    await _recargar();
   }
 
   Future<void> editar(
@@ -33,26 +30,22 @@ class CategoriasNotifier extends AsyncNotifier<List<Categoria>> {
     int? colorHex,
     bool? contarEnEstadisticas,
   }) async {
-    final actual = state.value ?? <Categoria>[];
-    final nuevas = actual
-        .map(
-          (c) => c.id == id
-              ? c.copyWith(
-                  nombre: nombre?.trim() ?? c.nombre,
-                  colorHex: colorHex ?? c.colorHex,
-                  contarEnEstadisticas:
-                      contarEnEstadisticas ?? c.contarEnEstadisticas,
-                )
-              : c,
-        )
-        .toList();
-    await _persistir(nuevas);
+    await _repo.editar(
+      id,
+      nombre: nombre?.trim(),
+      colorHex: colorHex,
+      contarEnEstadisticas: contarEnEstadisticas,
+    );
+    await _recargar();
   }
 
   Future<void> eliminar(String id) async {
-    final actual = state.value ?? <Categoria>[];
-    final nuevas = actual.where((c) => c.id != id).toList();
-    await _persistir(_reindexar(nuevas));
+    await _repo.eliminar(id);
+    final restantes = (state.value ?? <Categoria>[])
+        .where((c) => c.id != id)
+        .toList();
+    await _repo.guardarOrden(_reindexar(restantes));
+    await _recargar();
   }
 
   Future<void> reordenar(int viejoIndice, int nuevoIndice) async {
@@ -61,7 +54,9 @@ class CategoriasNotifier extends AsyncNotifier<List<Categoria>> {
     if (destino > viejoIndice) destino -= 1;
     final item = actual.removeAt(viejoIndice);
     actual.insert(destino, item);
-    await _persistir(_reindexar(actual));
+    final reordenadas = _reindexar(actual);
+    state = AsyncData(reordenadas); // respuesta inmediata en la lista
+    await _repo.guardarOrden(reordenadas);
   }
 
   bool existeNombre(String nombre, {String? exceptoId}) {
@@ -74,9 +69,8 @@ class CategoriasNotifier extends AsyncNotifier<List<Categoria>> {
     for (var i = 0; i < cats.length; i++) cats[i].copyWith(orden: i),
   ];
 
-  Future<void> _persistir(List<Categoria> cats) async {
-    await _ds.guardar(cats);
-    state = AsyncData(cats);
+  Future<void> _recargar() async {
+    state = AsyncData(await _repo.obtener());
   }
 }
 

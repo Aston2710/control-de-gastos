@@ -6,15 +6,13 @@ import 'package:control_de_gastos/features/transacciones/presentation/transaccio
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets('La app arranca y muestra la navegación de 5 pestañas', (
     tester,
   ) async {
-    // Evita descargas de fuentes y provee prefs simuladas en el entorno de pruebas.
+    // Evita descargas de fuentes en el entorno de pruebas.
     GoogleFonts.config.allowRuntimeFetching = false;
-    SharedPreferences.setMockInitialValues({});
 
     await tester.pumpWidget(
       ProviderScope(

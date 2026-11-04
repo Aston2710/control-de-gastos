@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/formato/moneda.dart';
 import '../../../core/tasas/tasa_service.dart';
@@ -21,25 +20,24 @@ enum MonedaApp { bs, usd, eur }
 /// Moneda de visualización elegida (Bs, $ BCV o € BCV).
 final monedaProvider = StateProvider<MonedaApp>((ref) => MonedaApp.bs);
 
-const _kMonedaPref = 'moneda_app';
-
-/// Cambia la moneda activa y la guarda como predeterminada (local).
+/// Cambia la moneda activa y la guarda como predeterminada en Supabase
+/// (`configuracion.moneda_principal`).
 void cambiarMoneda(WidgetRef ref, MonedaApp m) {
   ref.read(monedaProvider.notifier).state = m;
-  SharedPreferences.getInstance().then(
-    (p) => p.setString(_kMonedaPref, m.name),
-  );
+  final repo = ref.read(configuracionRepositoryProvider);
+  repo
+      .obtener()
+      .then((cfg) {
+        if (cfg != null) {
+          return repo.actualizarPreferencias(cfg.id, monedaPrincipal: m.name);
+        }
+      })
+      .catchError((Object e) => debugPrint('No se guardó la moneda: $e'));
 }
 
-/// Moneda predeterminada guardada (para sembrar al iniciar). Bs si no hay.
-Future<MonedaApp> monedaGuardada() async {
-  final p = await SharedPreferences.getInstance();
-  final n = p.getString(_kMonedaPref);
-  for (final m in MonedaApp.values) {
-    if (m.name == n) return m;
-  }
-  return MonedaApp.bs;
-}
+/// Moneda predeterminada guardada en [cfg]. Bs si no hay.
+MonedaApp monedaGuardada(Configuracion? cfg) =>
+    monedaDesde(cfg?.monedaPrincipal);
 
 /// Etiqueta corta de la moneda para el selector.
 String simboloMoneda(MonedaApp m) => switch (m) {
@@ -49,7 +47,7 @@ String simboloMoneda(MonedaApp m) => switch (m) {
 };
 
 /// Convierte el código guardado ('usd'/'eur'/'bs') a [MonedaApp].
-MonedaApp monedaDesde(String? codigo) => switch (codigo) {
+MonedaApp monedaDesde(String? codigo) => switch (codigo?.toLowerCase()) {
   'usd' => MonedaApp.usd,
   'eur' => MonedaApp.eur,
   _ => MonedaApp.bs,
