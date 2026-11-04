@@ -205,6 +205,14 @@ completa y la regla pasa a ser decisiva.
   con R2: el vendedor P2P se resuelve sin afiliado.
 - **Conciliación:** comparar el saldo real de Binance con la suma de movimientos del bolsillo y
   mostrar la diferencia si existe, en vez de ocultarla (regla #6).
+- **✅ Verificación de bloqueo geográfico (2026-11-03):** la base de datos y las Edge Functions
+  por defecto salen desde **Oregón, EE. UU.** (`us-west-2`), y Binance responde **451**. Forzando la
+  región con la cabecera `x-region`, Binance responde **200** (`ping` y `sapi/v1/system/status`)
+  desde `sa-east-1` (São Paulo), `eu-central-1`, `eu-west-3`, `ap-northeast-1` y `ap-southeast-1`.
+  **Es viable**: `pg_cron` debe invocar `sincronizar-binance` con `x-region: sa-east-1`.
+  La IP de salida cambia en cada llamada, así que la clave **no** se puede restringir por IP.
+  La función de prueba `probar-binance` quedó desactivada (responde 410); falta borrarla
+  desde el dashboard.
 - **⚠️ Verificar antes de construir:**
   1. **Bloqueo geográfico:** Binance rechaza peticiones desde EE. UU. (HTTP 451). Hay que
      comprobar desde qué región salen las Edge Functions del proyecto. Si están bloqueadas, se
