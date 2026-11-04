@@ -17,8 +17,10 @@ modifiques, sugieras modificar, ni asumas cambios en el backend sin preguntar pr
 - **PROHIBIDO `flutter install`.** Desinstala la app antes de instalar y borra todos sus
   datos del teléfono. Así se perdió el catálogo de categorías el 2026-11-02
   (ver `docs/incidente-2026-11-02-categorias.md`). Para instalar:
-  `flutter build apk --release` y luego
+  `flutter build apk --release --target-platform android-arm64` (solo arm64, el procesador
+  del teléfono: compila en menos de la mitad del tiempo) y luego
   `adb -s ce5t9pu8uktst4be install -r build/app/outputs/flutter-apk/app-release.apk`.
+  Para el Kotlin hace falta `JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"`.
   Tampoco `adb uninstall` ni nada que desinstale o borre datos de la app.
 - **Ningún dato del usuario se guarda solo en el teléfono.** Todo lo que el usuario crea o
   configura vive en Supabase (`categorias`, `configuracion`, ahorro…). Nada de
